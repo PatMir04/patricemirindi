@@ -1,5 +1,41 @@
 [
  {
+  "slug": "rice-mill-academy-data-coaching",
+  "lang": "en",
+  "title": "From the field: coaching West African rice mills with data",
+  "summary": "World rice production is set to fall for the first time in four seasons while sub-Saharan Africa's rice imports keep rising. The Rice Mill Academy, a regional business-advisory and data-driven training effort for 50+ rice mills in four West African countries, shows where local processors can gain ground.",
+  "date": "2026-12-01",
+  "series": "projects",
+  "seriesLabel": "From the field",
+  "tags": [
+   "Agriculture",
+   "Value chains",
+   "Capacity building",
+   "West Africa"
+  ],
+  "url": "/blog/rice-mill-academy-data-coaching.html",
+  "readMinutes": 5,
+  "published": true
+ },
+ {
+  "slug": "rice-mill-academy-data-coaching",
+  "lang": "fr",
+  "title": "Sur le terrain : accompagner des rizeries d'Afrique de l'Ouest avec les données",
+  "summary": "La production mondiale de riz devrait reculer pour la première fois en quatre campagnes, alors que les importations de riz de l'Afrique subsaharienne continuent d'augmenter. La Rice Mill Academy, un accompagnement régional et des formations axées sur les données pour plus de 50 rizeries dans quatre pays d'Afrique de l'Ouest, montre où les transformateurs locaux peuvent gagner du terrain.",
+  "date": "2026-12-01",
+  "series": "projects",
+  "seriesLabel": "Sur le terrain",
+  "tags": [
+   "Agriculture",
+   "Value chains",
+   "Capacity building",
+   "West Africa"
+  ],
+  "url": "/blog/rice-mill-academy-data-coaching.fr.html",
+  "readMinutes": 6,
+  "published": true
+ },
+ {
   "slug": "world-bank-numbers-late-2026",
   "lang": "en",
   "title": "The world in numbers, late 2026: five signals from the newest World Bank data",
