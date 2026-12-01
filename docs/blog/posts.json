@@ -36,6 +36,42 @@
   "published": true
  },
  {
+  "slug": "sql-query-optimisation",
+  "lang": "en",
+  "title": "Why is this query slow? A practical SQL optimisation checklist",
+  "summary": "A monthly report query that joins a large payments table should not take minutes. Work through the four checks that fix most slow SQL queries: read the actual execution plan, make predicates sargable, index for the query you run, and fix stale statistics.",
+  "date": "2026-12-01",
+  "series": "code",
+  "seriesLabel": "Code tips",
+  "tags": [
+   "SQL",
+   "T-SQL",
+   "Performance",
+   "Microsoft Fabric"
+  ],
+  "url": "/blog/sql-query-optimisation.html",
+  "readMinutes": 4,
+  "published": true
+ },
+ {
+  "slug": "sql-query-optimisation",
+  "lang": "fr",
+  "title": "Pourquoi cette requête est-elle lente ? Une liste de contrôle pratique pour optimiser son SQL",
+  "summary": "Une requête de rapport mensuel qui joint une grande table de paiements ne devrait pas prendre des minutes. Parcourez les quatre vérifications qui règlent la plupart des requêtes SQL lentes : lire le plan d'exécution réel, rendre les prédicats « sargables », indexer pour la requête réellement exécutée et corriger les statistiques périmées.",
+  "date": "2026-12-01",
+  "series": "code",
+  "seriesLabel": "Astuces de code",
+  "tags": [
+   "SQL",
+   "T-SQL",
+   "Performance",
+   "Microsoft Fabric"
+  ],
+  "url": "/blog/sql-query-optimisation.fr.html",
+  "readMinutes": 5,
+  "published": true
+ },
+ {
   "slug": "world-bank-numbers-late-2026",
   "lang": "en",
   "title": "The world in numbers, late 2026: five signals from the newest World Bank data",
