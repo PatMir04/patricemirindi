@@ -1,6 +1,6 @@
 {
 "generated": "2026-12-01",
-"count": 203,
+"count": 238,
 "docs": [
 {
 "id": "article-0",
@@ -311,7 +311,537 @@
 "text": "Ce que cela veut dire pour votre équipe Si vous gérez un programme agricole ou de chaîne de valeur, la leçon est concrète : choisissez les quelques indicateurs qui comptent à l'étape de la transformation, installez-les dans un outil que vos partenaires utilisent déjà, et faites de la méthode une courte formation pour qu'elle voyage. Vous trouverez la Rice Mill Academy et d'autres projets sur la page Projets clés, et des indicateurs de développement à jour sur le tableau de bord."
 },
 {
-"id": "article-22",
+"id": "snippet-22",
+"type": "snippet",
+"lang": "en",
+"title": "Why is this query slow? A practical SQL optimisation checklist",
+"url": "/blog/sql-query-optimisation.html",
+"tags": [
+"SQL",
+"T-SQL",
+"Performance",
+"Microsoft Fabric",
+"sql",
+"Code tips"
+],
+"text": "beneficiaries programme_id Which programme the payment belongs to payment_date When the payment was made amount Payment value status PAID , PENDING , FAILED district Beneficiary's district (in dbo. beneficiaries ) And the slow report: total paid per district in 2026",
+"code": "SELECT b.district,\n       SUM(p.amount) AS total_paid,\n       COUNT(*)      AS payments\nFROM dbo.beneficiary_payments AS p\nJOIN dbo.beneficiaries        AS b\n  ON b.beneficiary_id = p.beneficiary_id\nWHERE YEAR(p.payment_date) = 2026\n  AND p.status = 'PAID'\nGROUP BY b.district;",
+"codeLang": "sql"
+},
+{
+"id": "snippet-23",
+"type": "snippet",
+"lang": "en",
+"title": "Why is this query slow? A practical SQL optimisation checklist — Check 1: Measure before you change anything",
+"url": "/blog/sql-query-optimisation.html",
+"tags": [
+"SQL",
+"T-SQL",
+"Performance",
+"Microsoft Fabric",
+"sql",
+"Code tips"
+],
+"text": "Check 1: Measure before you change anything. Optimisation without measurement is guessing",
+"code": "SET STATISTICS IO ON;\nSET STATISTICS TIME ON;\n-- Run the query with \"Include Actual Execution Plan\" (Ctrl+M in SSMS)",
+"codeLang": "sql"
+},
+{
+"id": "snippet-24",
+"type": "snippet",
+"lang": "en",
+"title": "Why is this query slow? A practical SQL optimisation checklist — Check 2: Make the predicate sargable",
+"url": "/blog/sql-query-optimisation.html",
+"tags": [
+"SQL",
+"T-SQL",
+"Performance",
+"Microsoft Fabric",
+"sql",
+"Code tips"
+],
+"text": "Check 2: Make the predicate sargable. payment_date) = 2026 .  Wrapping the column in a function forces the engine to evaluate the function for every row before it can filter — no index on payment_date can be used to seek , so the table gets scanned",
+"code": "WHERE p.payment_date >= '2026-01-01'\n  AND p.payment_date <  '2027-01-01'\n  AND p.status = 'PAID'",
+"codeLang": "sql"
+},
+{
+"id": "snippet-25",
+"type": "snippet",
+"lang": "en",
+"title": "Why is this query slow? A practical SQL optimisation checklist — Check 3: Index for the query you actually run",
+"url": "/blog/sql-query-optimisation.html",
+"tags": [
+"SQL",
+"T-SQL",
+"Performance",
+"Microsoft Fabric",
+"sql",
+"Code tips"
+],
+"text": "Check 3: Index for the query you actually run. With a sargable filter, an index can finally help.  The query filters on programme_id and payment_date in other reports, joins on beneficiary_id , and reads amount and status",
+"code": "CREATE NONCLUSTERED INDEX IX_payments_programme_date\nON dbo.beneficiary_payments (programme_id, payment_date)\nINCLUDE (beneficiary_id, amount, status);",
+"codeLang": "sql"
+},
+{
+"id": "snippet-26",
+"type": "snippet",
+"lang": "en",
+"title": "Why is this query slow? A practical SQL optimisation checklist — Check 4: Fix the statistics before blaming the plan",
+"url": "/blog/sql-query-optimisation.html",
+"tags": [
+"SQL",
+"T-SQL",
+"Performance",
+"Microsoft Fabric",
+"sql",
+"Code tips"
+],
+"text": "Check 4: Fix the statistics before blaming the plan. If the plan's estimated rows say 1 and the actual rows say 1,000,000, the optimiser chose its join strategy — nested loops, merge or hash — using fiction.  The usual cause is stale statistics: the optimiser's histograms no longer match the data, typically after a large load",
+"code": "UPDATE STATISTICS dbo.beneficiary_payments;",
+"codeLang": "sql"
+},
+{
+"id": "article-27",
+"type": "article",
+"lang": "en",
+"title": "Why is this query slow? A practical SQL optimisation checklist",
+"url": "/blog/sql-query-optimisation.html",
+"tags": [
+"SQL",
+"T-SQL",
+"Performance",
+"Microsoft Fabric"
+],
+"text": "A monthly report query that joins a large payments table should not take minutes. Work through the four checks that fix most slow SQL queries: read the actual execution plan, make predicates sargable, index for the query you run, and fix stale statistics."
+},
+{
+"id": "article-28",
+"type": "article",
+"lang": "en",
+"title": "Why is this query slow? A practical SQL optimisation checklist",
+"url": "/blog/sql-query-optimisation.html",
+"tags": [
+"SQL",
+"T-SQL",
+"Performance",
+"Microsoft Fabric"
+],
+"text": "Every data team has one: the monthly report query that used to run in seconds and now takes minutes, usually discovered five minutes before the report is due. This article works through a realistic example — a district-level payments report for a social programme — and the four checks that fix most slow queries, in the order to try them. The two tables: Column Meaning --- --- payment_id Payment identifier (in dbo.beneficiary_payments ) beneficiary_id Who was paid; joins to dbo.beneficiaries programme_id Which programme the payment belongs to payment_date When the payment was made amount Payment value status PAID , PENDING , FAILED district Beneficiary's district (in dbo.beneficiaries ) And the slow report: total paid per district in 2026."
+},
+{
+"id": "article-29",
+"type": "article",
+"lang": "en",
+"title": "Why is this query slow? A practical SQL optimisation checklist — Check 1: Measure before you change anything",
+"url": "/blog/sql-query-optimisation.html",
+"tags": [
+"SQL",
+"T-SQL",
+"Performance",
+"Microsoft Fabric"
+],
+"text": "Check 1: Measure before you change anything Optimisation without measurement is guessing. Turn on the two diagnostics that tell you where the time and reads actually go, and capture the actual execution plan, not the estimated one: Read the plan from right to left and look for three things: a scan of the biggest table (the engine read every row), a key lookup repeated for a large number of rows (the engine found rows via an index, then fetched each one from the table), and any operator where the estimated row count is far from the actual count — that gap is the optimiser working from wrong information, and it points straight at Check 4. Note the baseline numbers (logical reads,"
+},
+{
+"id": "article-30",
+"type": "article",
+"lang": "en",
+"title": "Why is this query slow? A practical SQL optimisation checklist — Check 1: Measure before you change anything",
+"url": "/blog/sql-query-optimisation.html",
+"tags": [
+"SQL",
+"T-SQL",
+"Performance",
+"Microsoft Fabric"
+],
+"text": "elapsed time) so every change afterwards is proven, not hoped for. On a production system, Query Store does this continuously and keeps the history for you."
+},
+{
+"id": "article-31",
+"type": "article",
+"lang": "en",
+"title": "Why is this query slow? A practical SQL optimisation checklist — Check 2: Make the predicate sargable",
+"url": "/blog/sql-query-optimisation.html",
+"tags": [
+"SQL",
+"T-SQL",
+"Performance",
+"Microsoft Fabric"
+],
+"text": "Check 2: Make the predicate sargable Look at the filter: YEAR(p.payment_date) = 2026 . Wrapping the column in a function forces the engine to evaluate the function for every row before it can filter — no index on payment_date can be used to seek , so the table gets scanned. The fix is to write the same condition as a range on the bare column, which an index can seek directly: This pattern — a search-argument-able, or sargable , predicate — is the single most common slow-query fix. The same trap appears as CAST(date_column AS date) , LEFT(code, 3) = 'ABC' , or a join between columns of different data types, which makes the engine convert one side row by row."
+},
+{
+"id": "article-32",
+"type": "article",
+"lang": "en",
+"title": "Why is this query slow? A practical SQL optimisation checklist — Check 2: Make the predicate sargable",
+"url": "/blog/sql-query-optimisation.html",
+"tags": [
+"SQL",
+"T-SQL",
+"Performance",
+"Microsoft Fabric"
+],
+"text": "Keep functions and conversions on the value side of the comparison, never on the column side."
+},
+{
+"id": "article-33",
+"type": "article",
+"lang": "en",
+"title": "Why is this query slow? A practical SQL optimisation checklist — Check 3: Index for the query you actually run",
+"url": "/blog/sql-query-optimisation.html",
+"tags": [
+"SQL",
+"T-SQL",
+"Performance",
+"Microsoft Fabric"
+],
+"text": "Check 3: Index for the query you actually run With a sargable filter, an index can finally help. The query filters on programme_id and payment_date in other reports, joins on beneficiary_id , and reads amount and status . One composite index can serve it end to end — the key columns drive the seek, and INCLUDE carries the extra columns the query reads, so the engine never goes back to the table: An index like this is called covering : everything the query needs is in the index, and the key lookups from Check 1 disappear. Two cautions. Order matters — put equality-filtered columns first, then the range column. And every index is paid for on every insert and update, so"
+},
+{
+"id": "article-34",
+"type": "article",
+"lang": "en",
+"title": "Why is this query slow? A practical SQL optimisation checklist — Check 3: Index for the query you actually run",
+"url": "/blog/sql-query-optimisation.html",
+"tags": [
+"SQL",
+"T-SQL",
+"Performance",
+"Microsoft Fabric"
+],
+"text": "index for the queries you run every day, not for every query anyone might run once."
+},
+{
+"id": "article-35",
+"type": "article",
+"lang": "en",
+"title": "Why is this query slow? A practical SQL optimisation checklist — Check 4: Fix the statistics before blaming the plan",
+"url": "/blog/sql-query-optimisation.html",
+"tags": [
+"SQL",
+"T-SQL",
+"Performance",
+"Microsoft Fabric"
+],
+"text": "Check 4: Fix the statistics before blaming the plan If the plan's estimated rows say 1 and the actual rows say 1,000,000, the optimiser chose its join strategy — nested loops, merge or hash — using fiction. The usual cause is stale statistics: the optimiser's histograms no longer match the data, typically after a large load. Refresh them and compare the plan again: Statistics normally update automatically, but the automatic threshold is proportionally high on very large tables, so a fact table can absorb millions of new rows before its statistics move. If one query keeps picking a bad plan while its data grows, scheduled statistics maintenance — or a targeted update after each big load — is the boring fix"
+},
+{
+"id": "article-36",
+"type": "article",
+"lang": "en",
+"title": "Why is this query slow? A practical SQL optimisation checklist — Check 4: Fix the statistics before blaming the plan",
+"url": "/blog/sql-query-optimisation.html",
+"tags": [
+"SQL",
+"T-SQL",
+"Performance",
+"Microsoft Fabric"
+],
+"text": "that works. Only after statistics are right does it make sense to debate join types: hash joins for large unsorted inputs, merge joins when both sides are already sorted on the join key."
+},
+{
+"id": "article-37",
+"type": "article",
+"lang": "en",
+"title": "Why is this query slow? A practical SQL optimisation checklist — The checklist, in order",
+"url": "/blog/sql-query-optimisation.html",
+"tags": [
+"SQL",
+"T-SQL",
+"Performance",
+"Microsoft Fabric"
+],
+"text": "The checklist, in order 1. Measure. Actual execution plan plus STATISTICS IO / TIME ; record the baseline. 2. Filter sargably. No functions on filtered or joined columns; ranges instead of YEAR() / CAST() . 3. Index deliberately. Composite, covering indexes for the recurring queries; equality columns first. 4. Refresh statistics. Especially after large loads; re-check the plan's estimates against actuals. 5. Ask for less. No SELECT (it defeats covering indexes), aggregate the smallest set you can, and pre-aggregate a huge fact table when the question is at a coarser grain. The same logic travels: in Microsoft Fabric's Warehouse and SQL analytics endpoint, and in Spark SQL, you are still managing scans, join strategies and stale metadata — plus data skew"
+},
+{
+"id": "article-38",
+"type": "article",
+"lang": "en",
+"title": "Why is this query slow? A practical SQL optimisation checklist — The checklist, in order",
+"url": "/blog/sql-query-optimisation.html",
+"tags": [
+"SQL",
+"T-SQL",
+"Performance",
+"Microsoft Fabric"
+],
+"text": "on join keys. If your team's reporting queries crawl and nobody owns the tuning, this is exactly the kind of work I do with programme and data teams — see what I offer, and for the query-writing side of SQL, the companion piece on window-function patterns."
+},
+{
+"id": "snippet-39",
+"type": "snippet",
+"lang": "fr",
+"title": "Pourquoi cette requête est-elle lente ? Une liste de contrôle pratique pour optimiser son SQL",
+"url": "/blog/sql-query-optimisation.fr.html",
+"tags": [
+"SQL",
+"T-SQL",
+"Performance",
+"Microsoft Fabric",
+"sql",
+"Astuces de code"
+],
+"text": "beneficiaries programme_id Le programme auquel appartient le paiement payment_date La date du paiement amount Le montant du paiement status PAID , PENDING , FAILED district Le district du bénéficiaire (dans dbo. beneficiaries ) Et le rapport lent : le total payé par district en 2026",
+"code": "SELECT b.district,\n       SUM(p.amount) AS total_paid,\n       COUNT(*)      AS payments\nFROM dbo.beneficiary_payments AS p\nJOIN dbo.beneficiaries        AS b\n  ON b.beneficiary_id = p.beneficiary_id\nWHERE YEAR(p.payment_date) = 2026\n  AND p.status = 'PAID'\nGROUP BY b.district;",
+"codeLang": "sql"
+},
+{
+"id": "snippet-40",
+"type": "snippet",
+"lang": "fr",
+"title": "Pourquoi cette requête est-elle lente ? Une liste de contrôle pratique pour optimiser son SQL — Vérification 1 : mesurer avant de changer quoi que ce soit",
+"url": "/blog/sql-query-optimisation.fr.html",
+"tags": [
+"SQL",
+"T-SQL",
+"Performance",
+"Microsoft Fabric",
+"sql",
+"Astuces de code"
+],
+"text": "Vérification 1 : mesurer avant de changer quoi que ce soit. Optimiser sans mesurer, c'est deviner",
+"code": "SET STATISTICS IO ON;\nSET STATISTICS TIME ON;\n-- Exécutez la requête avec « Inclure le plan d'exécution réel » (Ctrl+M dans SSMS)",
+"codeLang": "sql"
+},
+{
+"id": "snippet-41",
+"type": "snippet",
+"lang": "fr",
+"title": "Pourquoi cette requête est-elle lente ? Une liste de contrôle pratique pour optimiser son SQL — Vérification 2 : rendre le prédicat « sargable »",
+"url": "/blog/sql-query-optimisation.fr.html",
+"tags": [
+"SQL",
+"T-SQL",
+"Performance",
+"Microsoft Fabric",
+"sql",
+"Astuces de code"
+],
+"text": "Vérification 2 : rendre le prédicat « sargable ». payment_date) = 2026 .  Envelopper la colonne dans une fonction oblige le moteur à évaluer la fonction pour chaque ligne avant de pouvoir filtrer — aucun index sur payment_date ne peut servir à une recherche directe (seek), donc la table est balayée en entier",
+"code": "WHERE p.payment_date >= '2026-01-01'\n  AND p.payment_date <  '2027-01-01'\n  AND p.status = 'PAID'",
+"codeLang": "sql"
+},
+{
+"id": "snippet-42",
+"type": "snippet",
+"lang": "fr",
+"title": "Pourquoi cette requête est-elle lente ? Une liste de contrôle pratique pour optimiser son SQL — Vérification 3 : indexer pour la requête réellement exécutée",
+"url": "/blog/sql-query-optimisation.fr.html",
+"tags": [
+"SQL",
+"T-SQL",
+"Performance",
+"Microsoft Fabric",
+"sql",
+"Astuces de code"
+],
+"text": "Vérification 3 : indexer pour la requête réellement exécutée. Avec un filtre sargable, un index peut enfin aider.  La requête filtre sur programme_id et payment_date dans d'autres rapports, joint sur beneficiary_id , et lit amount et status",
+"code": "CREATE NONCLUSTERED INDEX IX_payments_programme_date\nON dbo.beneficiary_payments (programme_id, payment_date)\nINCLUDE (beneficiary_id, amount, status);",
+"codeLang": "sql"
+},
+{
+"id": "snippet-43",
+"type": "snippet",
+"lang": "fr",
+"title": "Pourquoi cette requête est-elle lente ? Une liste de contrôle pratique pour optimiser son SQL — Vérification 4 : corriger les statistiques avant d'accuser le plan",
+"url": "/blog/sql-query-optimisation.fr.html",
+"tags": [
+"SQL",
+"T-SQL",
+"Performance",
+"Microsoft Fabric",
+"sql",
+"Astuces de code"
+],
+"text": "Vérification 4 : corriger les statistiques avant d'accuser le plan. Si le plan estime 1 ligne et en produit en réalité 1 000 000, l'optimiseur a choisi sa stratégie de jointure — boucles imbriquées, fusion ou hachage — à partir d'une fiction.  La cause habituelle : des statistiques périmées, dont les histogrammes ne correspondent plus aux données, en général après un gros chargement",
+"code": "UPDATE STATISTICS dbo.beneficiary_payments;",
+"codeLang": "sql"
+},
+{
+"id": "article-44",
+"type": "article",
+"lang": "fr",
+"title": "Pourquoi cette requête est-elle lente ? Une liste de contrôle pratique pour optimiser son SQL",
+"url": "/blog/sql-query-optimisation.fr.html",
+"tags": [
+"SQL",
+"T-SQL",
+"Performance",
+"Microsoft Fabric"
+],
+"text": "Une requête de rapport mensuel qui joint une grande table de paiements ne devrait pas prendre des minutes. Parcourez les quatre vérifications qui règlent la plupart des requêtes SQL lentes : lire le plan d'exécution réel, rendre les prédicats « sargables », indexer pour la requête réellement exécutée et corriger les statistiques périmées."
+},
+{
+"id": "article-45",
+"type": "article",
+"lang": "fr",
+"title": "Pourquoi cette requête est-elle lente ? Une liste de contrôle pratique pour optimiser son SQL",
+"url": "/blog/sql-query-optimisation.fr.html",
+"tags": [
+"SQL",
+"T-SQL",
+"Performance",
+"Microsoft Fabric"
+],
+"text": "Chaque équipe de données en connaît une : la requête du rapport mensuel qui prenait quelques secondes et qui prend maintenant des minutes — découverte, en général, cinq minutes avant l'échéance du rapport. Cet article suit un exemple réaliste — un rapport de paiements par district pour un programme social — et les quatre vérifications qui règlent la plupart des requêtes lentes, dans l'ordre où il faut les essayer. Les deux tables : Colonne Signification --- --- payment_id Identifiant du paiement (dans dbo.beneficiary_payments ) beneficiary_id Qui a été payé ; jointure vers dbo.beneficiaries programme_id Le programme auquel appartient le paiement payment_date La date du paiement amount Le montant du paiement status PAID , PENDING , FAILED district Le district du bénéficiaire"
+},
+{
+"id": "article-46",
+"type": "article",
+"lang": "fr",
+"title": "Pourquoi cette requête est-elle lente ? Une liste de contrôle pratique pour optimiser son SQL",
+"url": "/blog/sql-query-optimisation.fr.html",
+"tags": [
+"SQL",
+"T-SQL",
+"Performance",
+"Microsoft Fabric"
+],
+"text": "(dans dbo.beneficiaries ) Et le rapport lent : le total payé par district en 2026."
+},
+{
+"id": "article-47",
+"type": "article",
+"lang": "fr",
+"title": "Pourquoi cette requête est-elle lente ? Une liste de contrôle pratique pour optimiser son SQL — Vérification 1 : mesurer avant de changer quoi que ce soit",
+"url": "/blog/sql-query-optimisation.fr.html",
+"tags": [
+"SQL",
+"T-SQL",
+"Performance",
+"Microsoft Fabric"
+],
+"text": "Vérification 1 : mesurer avant de changer quoi que ce soit Optimiser sans mesurer, c'est deviner. Activez les deux diagnostics qui montrent où passent réellement le temps et les lectures, et capturez le plan d'exécution réel , pas le plan estimé : Lisez le plan de droite à gauche et cherchez trois choses : un balayage (scan) de la plus grande table (le moteur a lu toutes les lignes), une recherche par clé (key lookup) répétée pour un grand nombre de lignes (le moteur a trouvé les lignes par un index, puis est allé chercher chacune dans la table), et tout opérateur où le nombre de lignes estimé est très loin du nombre réel — cet écart signifie que l'optimiseur travaille"
+},
+{
+"id": "article-48",
+"type": "article",
+"lang": "fr",
+"title": "Pourquoi cette requête est-elle lente ? Une liste de contrôle pratique pour optimiser son SQL — Vérification 1 : mesurer avant de changer quoi que ce soit",
+"url": "/blog/sql-query-optimisation.fr.html",
+"tags": [
+"SQL",
+"T-SQL",
+"Performance",
+"Microsoft Fabric"
+],
+"text": "avec de mauvaises informations, ce qui mène directement à la vérification 4. Notez les valeurs de départ (lectures logiques, temps écoulé) pour que chaque changement soit ensuite prouvé, pas espéré. Sur un système en production, le Query Store fait ce travail en continu et conserve l'historique pour vous."
+},
+{
+"id": "article-49",
+"type": "article",
+"lang": "fr",
+"title": "Pourquoi cette requête est-elle lente ? Une liste de contrôle pratique pour optimiser son SQL — Vérification 2 : rendre le prédicat « sargable »",
+"url": "/blog/sql-query-optimisation.fr.html",
+"tags": [
+"SQL",
+"T-SQL",
+"Performance",
+"Microsoft Fabric"
+],
+"text": "Vérification 2 : rendre le prédicat « sargable » Regardez le filtre : YEAR(p.payment_date) = 2026 . Envelopper la colonne dans une fonction oblige le moteur à évaluer la fonction pour chaque ligne avant de pouvoir filtrer — aucun index sur payment_date ne peut servir à une recherche directe (seek), donc la table est balayée en entier. La correction consiste à écrire la même condition comme un intervalle sur la colonne nue, qu'un index peut parcourir directement : Ce motif — un prédicat utilisable comme argument de recherche, dit sargable — est la correction la plus fréquente des requêtes lentes. Le même piège se présente sous la forme CAST(colonne_date AS date) , LEFT(code, 3) = 'ABC' , ou d'une jointure entre"
+},
+{
+"id": "article-50",
+"type": "article",
+"lang": "fr",
+"title": "Pourquoi cette requête est-elle lente ? Une liste de contrôle pratique pour optimiser son SQL — Vérification 2 : rendre le prédicat « sargable »",
+"url": "/blog/sql-query-optimisation.fr.html",
+"tags": [
+"SQL",
+"T-SQL",
+"Performance",
+"Microsoft Fabric"
+],
+"text": "colonnes de types de données différents, qui oblige le moteur à convertir un côté ligne par ligne. Gardez les fonctions et les conversions du côté de la valeur comparée, jamais du côté de la colonne."
+},
+{
+"id": "article-51",
+"type": "article",
+"lang": "fr",
+"title": "Pourquoi cette requête est-elle lente ? Une liste de contrôle pratique pour optimiser son SQL — Vérification 3 : indexer pour la requête réellement exécutée",
+"url": "/blog/sql-query-optimisation.fr.html",
+"tags": [
+"SQL",
+"T-SQL",
+"Performance",
+"Microsoft Fabric"
+],
+"text": "Vérification 3 : indexer pour la requête réellement exécutée Avec un filtre sargable, un index peut enfin aider. La requête filtre sur programme_id et payment_date dans d'autres rapports, joint sur beneficiary_id , et lit amount et status . Un seul index composite peut la servir de bout en bout — les colonnes clés guident la recherche, et INCLUDE transporte les colonnes supplémentaires lues par la requête, si bien que le moteur ne retourne jamais à la table : Un tel index est dit couvrant : tout ce qu'il faut à la requête est dans l'index, et les recherches par clé de la vérification 1 disparaissent. Deux réserves. L'ordre compte — mettez d'abord les colonnes filtrées par égalité, puis la colonne d'intervalle."
+},
+{
+"id": "article-52",
+"type": "article",
+"lang": "fr",
+"title": "Pourquoi cette requête est-elle lente ? Une liste de contrôle pratique pour optimiser son SQL — Vérification 3 : indexer pour la requête réellement exécutée",
+"url": "/blog/sql-query-optimisation.fr.html",
+"tags": [
+"SQL",
+"T-SQL",
+"Performance",
+"Microsoft Fabric"
+],
+"text": "Et chaque index se paie à chaque insertion et mise à jour : indexez pour les requêtes exécutées chaque jour, pas pour toutes celles que quelqu'un pourrait lancer une fois."
+},
+{
+"id": "article-53",
+"type": "article",
+"lang": "fr",
+"title": "Pourquoi cette requête est-elle lente ? Une liste de contrôle pratique pour optimiser son SQL — Vérification 4 : corriger les statistiques avant d'accuser le plan",
+"url": "/blog/sql-query-optimisation.fr.html",
+"tags": [
+"SQL",
+"T-SQL",
+"Performance",
+"Microsoft Fabric"
+],
+"text": "Vérification 4 : corriger les statistiques avant d'accuser le plan Si le plan estime 1 ligne et en produit en réalité 1 000 000, l'optimiseur a choisi sa stratégie de jointure — boucles imbriquées, fusion ou hachage — à partir d'une fiction. La cause habituelle : des statistiques périmées, dont les histogrammes ne correspondent plus aux données, en général après un gros chargement. Rafraîchissez-les et comparez le plan de nouveau : Les statistiques se mettent normalement à jour automatiquement, mais le seuil automatique est proportionnellement élevé sur les très grandes tables : une table de faits peut absorber des millions de nouvelles lignes avant que ses statistiques bougent. Si une requête continue de choisir un mauvais plan pendant que ses données"
+},
+{
+"id": "article-54",
+"type": "article",
+"lang": "fr",
+"title": "Pourquoi cette requête est-elle lente ? Une liste de contrôle pratique pour optimiser son SQL — Vérification 4 : corriger les statistiques avant d'accuser le plan",
+"url": "/blog/sql-query-optimisation.fr.html",
+"tags": [
+"SQL",
+"T-SQL",
+"Performance",
+"Microsoft Fabric"
+],
+"text": "croissent, une maintenance planifiée des statistiques — ou une mise à jour ciblée après chaque gros chargement — est la correction ennuyeuse qui fonctionne. Ce n'est qu'une fois les statistiques justes qu'il vaut la peine de débattre des types de jointure : hachage pour de grands entrants non triés, fusion quand les deux côtés sont déjà triés sur la clé de jointure."
+},
+{
+"id": "article-55",
+"type": "article",
+"lang": "fr",
+"title": "Pourquoi cette requête est-elle lente ? Une liste de contrôle pratique pour optimiser son SQL — La liste de contrôle, dans l'ordre",
+"url": "/blog/sql-query-optimisation.fr.html",
+"tags": [
+"SQL",
+"T-SQL",
+"Performance",
+"Microsoft Fabric"
+],
+"text": "La liste de contrôle, dans l'ordre 1. Mesurer. Plan d'exécution réel et STATISTICS IO / TIME ; noter les valeurs de départ. 2. Filtrer de façon sargable. Aucune fonction sur les colonnes filtrées ou jointes ; des intervalles au lieu de YEAR() / CAST() . 3. Indexer avec discernement. Des index composites et couvrants pour les requêtes récurrentes ; les colonnes d'égalité d'abord. 4. Rafraîchir les statistiques. Surtout après de gros chargements ; revérifier les estimations du plan contre les valeurs réelles. 5. Demander moins. Pas de SELECT (il neutralise les index couvrants), agréger l'ensemble le plus petit possible, et pré-agréger une énorme table de faits quand la question est à un niveau plus grossier. La même logique voyage : dans"
+},
+{
+"id": "article-56",
+"type": "article",
+"lang": "fr",
+"title": "Pourquoi cette requête est-elle lente ? Une liste de contrôle pratique pour optimiser son SQL — La liste de contrôle, dans l'ordre",
+"url": "/blog/sql-query-optimisation.fr.html",
+"tags": [
+"SQL",
+"T-SQL",
+"Performance",
+"Microsoft Fabric"
+],
+"text": "l'entrepôt (Warehouse) et le point de terminaison d'analyse SQL de Microsoft Fabric, comme en Spark SQL, on gère toujours des balayages, des stratégies de jointure et des métadonnées périmées — plus l'asymétrie des données (skew) sur les clés de jointure. Si les requêtes de rapport de votre équipe traînent et que personne ne s'occupe du réglage, c'est exactement le type de travail que je fais avec les équipes de programmes et de données — voyez ce que je propose, et pour le côté écriture de requêtes du SQL, l'article compagnon sur les motifs de fonctions fenêtres."
+},
+{
+"id": "article-57",
 "type": "article",
 "lang": "en",
 "title": "The world in numbers, late 2026: five signals from the newest World Bank data",
@@ -324,7 +854,7 @@
 "text": "The World Bank updated its World Development Indicators on 11 November 2026. Working from the same 15 indicators as this site's dashboard, five signals stand out: steady growth, a more connected world, wider financial inclusion, slow poverty progress — and one series that has quietly stopped in 2023."
 },
 {
-"id": "article-23",
+"id": "article-58",
 "type": "article",
 "lang": "en",
 "title": "The world in numbers, late 2026: five signals from the newest World Bank data",
@@ -337,7 +867,7 @@
 "text": "Every few months, quietly, the world's most-used development dataset changes. On 11 November 2026 the World Bank published its latest World Development Indicators update, adding 2025 values for many headline series. I track 15 of those indicators on this site's dashboard, across 32 countries and economies, and I re-check them every week. Here is what the newest vintage says. All figures below are world aggregates from that update. One caution before the numbers: each indicator keeps its own calendar. Some series already reach 2025, others stop in 2024 because they rest on household surveys, and one, as we will see, has not moved since 2023. The latest year is part of the story."
 },
 {
-"id": "article-24",
+"id": "article-59",
 "type": "article",
 "lang": "en",
 "title": "The world in numbers, late 2026: five signals from the newest World Bank data — Growth held steady",
@@ -350,7 +880,7 @@
 "text": "Growth held steady The world economy grew 2.92% in 2025 , and GDP per capita reached $14,406 . Inflation held near 3% in 2025, at 3.04% , exports held at 29.5% of GDP , and unemployment sat at 4.79% . None of these numbers describes a boom, but together they describe an expansion that is still intact: output rising, price pressures steady, and labour markets holding. For programme teams, this is the backdrop against which country-level results should be read — a country growing more slowly than 2.9% in 2025 was losing ground against the world average."
 },
 {
-"id": "article-25",
+"id": "article-60",
 "type": "article",
 "lang": "en",
 "title": "The world in numbers, late 2026: five signals from the newest World Bank data — A more connected world",
@@ -363,7 +893,7 @@
 "text": "A more connected world 73.6% of the world's people used the internet in 2025 — roughly three in four. Access to electricity reached 91.9% in 2024 , its latest year. Connectivity is no longer a niche concern for digital programmes; it is close to a default condition in most places where development teams work. The remaining gaps are increasingly concentrated: the roughly 8% of people still without electricity, and the quarter of the world not yet online, are the hardest to reach, and averages will flatter any programme that does not look for them specifically."
 },
 {
-"id": "article-26",
+"id": "article-61",
 "type": "article",
 "lang": "en",
 "title": "The world in numbers, late 2026: five signals from the newest World Bank data — Financial inclusion kept climbing",
@@ -376,7 +906,7 @@
 "text": "Financial inclusion kept climbing 78.7% of adults worldwide owned an account in 2024 , the latest Global Findex reading. As covered in my earlier article on the Findex 2025, the recent story is not just access but use — saving, payments and resilience. Two practical notes for analysts: this series is survey-based, so it appears only in survey years (2011, 2014, 2017, 2021, 2024), and a dashboard that seems to show \"no change\" between those years is showing the survey calendar, not stagnation."
 },
 {
-"id": "article-27",
+"id": "article-62",
 "type": "article",
 "lang": "en",
 "title": "The world in numbers, late 2026: five signals from the newest World Bank data — Poverty is moving slowly",
@@ -389,7 +919,7 @@
 "text": "Poverty is moving slowly The share of people living in extreme poverty was 10.1% in 2024 , the latest available year. Life expectancy reached 73.5 years in 2024 , and world population passed 8.22 billion in 2025 . Poverty estimates rest on household surveys that take time to collect and process, so the world learns its poverty rate roughly two years late. Decisions made this year are therefore being taken with a poverty picture from 2024 — worth remembering whenever a single headline figure is asked to carry more weight than it can bear."
 },
 {
-"id": "article-28",
+"id": "article-63",
 "type": "article",
 "lang": "en",
 "title": "The world in numbers, late 2026: five signals from the newest World Bank data — The signal in the gaps",
@@ -402,7 +932,7 @@
 "text": "The signal in the gaps The most useful finding in this update may be an absence. The world cereal yield series — a basic food-security indicator — still ends in 2023, at 4,229 kg per hectare , even after the November 2026 update. Agriculture was 4.01% of world GDP in 2025 and still employs 25.8% of workers , yet one of its simplest productivity measures is running three years behind. Dashboards rarely announce a stale series; the chart simply stops, or worse, quietly repeats. The habit that protects you is unglamorous: check the latest year of every indicator you publish, every time you publish. It is why the 15 indicators behind this site's dashboard get re-verified weekly, and why the dashboard"
 },
 {
-"id": "article-29",
+"id": "article-64",
 "type": "article",
 "lang": "en",
 "title": "The world in numbers, late 2026: five signals from the newest World Bank data — The signal in the gaps",
@@ -415,7 +945,7 @@
 "text": "shows its source and update date next to the charts. You can explore all 15 indicators, for 32 countries and economies, on the development indicators dashboard — and if your team publishes numbers that other people rely on, I am glad to help you build the checking habit into your own reporting. Start a conversation."
 },
 {
-"id": "article-30",
+"id": "article-65",
 "type": "article",
 "lang": "fr",
 "title": "Le monde en chiffres, fin 2026 : cinq signaux des nouvelles données de la Banque mondiale",
@@ -428,7 +958,7 @@
 "text": "La Banque mondiale a mis à jour ses Indicateurs du développement dans le monde le 11 novembre 2026. À partir des 15 indicateurs du tableau de bord de ce site, cinq signaux ressortent : une croissance stable, un monde plus connecté, une inclusion financière élargie, une pauvreté qui recule lentement — et une série discrètement figée en 2023."
 },
 {
-"id": "article-31",
+"id": "article-66",
 "type": "article",
 "lang": "fr",
 "title": "Le monde en chiffres, fin 2026 : cinq signaux des nouvelles données de la Banque mondiale",
@@ -441,7 +971,7 @@
 "text": "Tous les quelques mois, discrètement, le jeu de données sur le développement le plus utilisé au monde change. Le 11 novembre 2026, la Banque mondiale a publié la dernière mise à jour de ses Indicateurs du développement dans le monde, avec des valeurs 2025 pour plusieurs grandes séries. Je suis 15 de ces indicateurs dans le tableau de bord de ce site, pour 32 pays et économies, et je les revérifie chaque semaine. Voici ce que dit la cuvée la plus récente. Tous les chiffres ci-dessous sont des agrégats mondiaux tirés de cette mise à jour. Une précaution avant les chiffres : chaque indicateur suit son propre calendrier. Certaines séries atteignent déjà 2025, d'autres s'arrêtent en 2024 parce qu'elles reposent sur"
 },
 {
-"id": "article-32",
+"id": "article-67",
 "type": "article",
 "lang": "fr",
 "title": "Le monde en chiffres, fin 2026 : cinq signaux des nouvelles données de la Banque mondiale",
@@ -454,7 +984,7 @@
 "text": "des enquêtes auprès des ménages, et l'une d'elles, nous le verrons, n'a pas bougé depuis 2023. L'année la plus récente fait partie de l'histoire."
 },
 {
-"id": "article-33",
+"id": "article-68",
 "type": "article",
 "lang": "fr",
 "title": "Le monde en chiffres, fin 2026 : cinq signaux des nouvelles données de la Banque mondiale — Une croissance stable",
@@ -467,7 +997,7 @@
 "text": "Une croissance stable L'économie mondiale a crû de 2,92 % en 2025 , et le PIB par habitant a atteint 14 406 $ . L'inflation s'est maintenue à 3,04 % , les exportations se sont maintenues à 29,5 % du PIB et le chômage s'établissait à 4,79 % . Aucun de ces chiffres ne décrit un boom, mais ensemble ils décrivent une expansion toujours intacte : une production en hausse, des tensions sur les prix stables et des marchés du travail qui tiennent. Pour les équipes de programmes, c'est l'arrière-plan auquel comparer les résultats par pays : un pays dont la croissance était inférieure à 2,9 % en 2025 perdait du terrain par rapport à la moyenne mondiale."
 },
 {
-"id": "article-34",
+"id": "article-69",
 "type": "article",
 "lang": "fr",
 "title": "Le monde en chiffres, fin 2026 : cinq signaux des nouvelles données de la Banque mondiale — Un monde plus connecté",
@@ -480,7 +1010,7 @@
 "text": "Un monde plus connecté 73,6 % de la population mondiale utilisait internet en 2025 — environ trois personnes sur quatre. L'accès à l'électricité a atteint 91,9 % en 2024 , son année la plus récente. La connectivité n'est plus un sujet de niche pour les programmes numériques ; c'est presque une condition par défaut dans la plupart des contextes où travaillent les équipes de développement. Les écarts restants sont de plus en plus concentrés : les quelque 8 % de personnes toujours sans électricité, et le quart de la planète pas encore en ligne, sont les plus difficiles à atteindre, et les moyennes flatteront tout programme qui ne les cherche pas spécifiquement."
 },
 {
-"id": "article-35",
+"id": "article-70",
 "type": "article",
 "lang": "fr",
 "title": "Le monde en chiffres, fin 2026 : cinq signaux des nouvelles données de la Banque mondiale — L'inclusion financière a continué de progresser",
@@ -493,7 +1023,7 @@
 "text": "L'inclusion financière a continué de progresser 78,7 % des adultes dans le monde détenaient un compte en 2024 , selon la dernière édition du Global Findex. Comme je l'expliquais dans mon article précédent sur le Findex 2025, l'enjeu récent n'est pas seulement l'accès, mais l'usage — épargne, paiements et résilience. Deux remarques pratiques pour les analystes : cette série repose sur des enquêtes, donc elle n'apparaît que les années d'enquête (2011, 2014, 2017, 2021, 2024), et un tableau de bord qui semble montrer « aucun changement » entre ces années montre le calendrier des enquêtes, pas une stagnation."
 },
 {
-"id": "article-36",
+"id": "article-71",
 "type": "article",
 "lang": "fr",
 "title": "Le monde en chiffres, fin 2026 : cinq signaux des nouvelles données de la Banque mondiale — La pauvreté recule lentement",
@@ -506,7 +1036,7 @@
 "text": "La pauvreté recule lentement La part de la population vivant dans l'extrême pauvreté était de 10,1 % en 2024 , dernière année disponible. L'espérance de vie a atteint 73,5 ans en 2024 , et la population mondiale a dépassé 8,22 milliards en 2025 . Les estimations de la pauvreté reposent sur des enquêtes auprès des ménages longues à collecter et à traiter : le monde connaît donc son taux de pauvreté avec environ deux ans de retard. Les décisions prises cette année le sont avec une image de la pauvreté datant de 2024 — à garder en tête chaque fois qu'on demande à un seul chiffre vedette de porter plus de poids qu'il ne peut en porter."
 },
 {
-"id": "article-37",
+"id": "article-72",
 "type": "article",
 "lang": "fr",
 "title": "Le monde en chiffres, fin 2026 : cinq signaux des nouvelles données de la Banque mondiale — Le signal dans les vides",
@@ -519,7 +1049,7 @@
 "text": "Le signal dans les vides Le résultat le plus utile de cette mise à jour est peut-être une absence. La série mondiale du rendement céréalier — un indicateur de base de la sécurité alimentaire — s'arrête toujours en 2023, à 4 229 kg par hectare , même après la mise à jour de novembre 2026. L'agriculture représentait 4,01 % du PIB mondial en 2025 et emploie encore 25,8 % des travailleurs , mais l'une de ses mesures de productivité les plus simples accuse trois ans de retard. Les tableaux de bord annoncent rarement une série périmée ; le graphique s'arrête simplement, ou pire, se répète en silence. L'habitude qui vous protège n'a rien de glamour : vérifier l'année la plus récente"
 },
 {
-"id": "article-38",
+"id": "article-73",
 "type": "article",
 "lang": "fr",
 "title": "Le monde en chiffres, fin 2026 : cinq signaux des nouvelles données de la Banque mondiale — Le signal dans les vides",
@@ -532,7 +1062,7 @@
 "text": "de chaque indicateur que vous publiez, à chaque publication. C'est pourquoi les 15 indicateurs du tableau de bord de ce site sont revérifiés chaque semaine, et pourquoi le tableau affiche sa source et sa date de mise à jour à côté des graphiques. Vous pouvez explorer les 15 indicateurs, pour 32 pays et économies, dans le tableau de bord des indicateurs du développement — et si votre équipe publie des chiffres sur lesquels d'autres s'appuient, je serai heureux de vous aider à intégrer cette habitude de vérification à vos propres rapports. Discutons de votre projet."
 },
 {
-"id": "snippet-39",
+"id": "snippet-74",
 "type": "snippet",
 "lang": "en",
 "title": "One chart, many views: field parameters in Power BI after the October 2026 update — Step 1: create the axis parameter",
@@ -549,7 +1079,7 @@
 "codeLang": "dax"
 },
 {
-"id": "snippet-40",
+"id": "snippet-75",
 "type": "snippet",
 "lang": "en",
 "title": "One chart, many views: field parameters in Power BI after the October 2026 update — Step 2: write explicit measures",
@@ -566,7 +1096,7 @@
 "codeLang": "dax"
 },
 {
-"id": "snippet-41",
+"id": "snippet-76",
 "type": "snippet",
 "lang": "en",
 "title": "One chart, many views: field parameters in Power BI after the October 2026 update — Step 3: create the measure parameter",
@@ -583,7 +1113,7 @@
 "codeLang": "dax"
 },
 {
-"id": "article-42",
+"id": "article-77",
 "type": "article",
 "lang": "en",
 "title": "One chart, many views: field parameters in Power BI after the October 2026 update",
@@ -596,7 +1126,7 @@
 "text": "Field parameters let report viewers choose what a chart shows. The October 2026 Power BI update makes bar, column and line charts expand hierarchy axes automatically when several fields are selected. Here is how to set it up, with copy-ready DAX."
 },
 {
-"id": "article-43",
+"id": "article-78",
 "type": "article",
 "lang": "en",
 "title": "One chart, many views: field parameters in Power BI after the October 2026 update",
@@ -609,7 +1139,7 @@
 "text": "Most report pages grow the same way. Someone asks for sales by region, then by product, then by year, and each request becomes another chart. Soon the page is crowded, slow to load and hard to read. Field parameters fix this by letting the person reading the report decide what a chart shows. One chart, one slicer, many views. The October 2026 Power BI update makes them even more useful: bar, column and line charts can now automatically expand hierarchy axes when several columns are selected , including columns supplied by a field parameter. Viewers can switch axis fields with a slicer or with Personalize this visual . This article walks through a practical set-up using a simple development-indicators model, similar"
 },
 {
-"id": "article-44",
+"id": "article-79",
 "type": "article",
 "lang": "en",
 "title": "One chart, many views: field parameters in Power BI after the October 2026 update",
@@ -622,7 +1152,7 @@
 "text": "to the World Bank data behind this site's dashboard. A field parameter is a small calculated table that lists fields (columns or measures) the viewer can pick from. You place it in a visual's axis or values well, and add it to a slicer. When the viewer picks \"Region\" in the slicer, the chart groups by region; when they pick \"Income group\", it regroups instantly. No bookmarks, no duplicated visuals. Microsoft's documentation notes a few useful properties: - A parameter can mix fields from different tables. - You can mix and match measures and dimensions within the same parameter, although in practice one parameter for the axis and another for values is easier to maintain. - Column-based parameters go in the"
 },
 {
-"id": "article-45",
+"id": "article-80",
 "type": "article",
 "lang": "en",
 "title": "One chart, many views: field parameters in Power BI after the October 2026 update",
@@ -635,7 +1165,7 @@
 "text": "axis field wells; measure-based parameters go in the values field wells. The model in this example has a Country table (country, region, income group), a Calendar table (year, decade) and an Indicators fact table holding values such as GDP per capita or access to electricity."
 },
 {
-"id": "article-46",
+"id": "article-81",
 "type": "article",
 "lang": "en",
 "title": "One chart, many views: field parameters in Power BI after the October 2026 update — Step 1: create the axis parameter",
@@ -648,7 +1178,7 @@
 "text": "Step 1: create the axis parameter In Power BI Desktop, open the Modeling tab and choose New parameter Fields . Pick the fields, give the parameter a name, and Power BI writes the DAX for you. You can also edit that DAX directly, which is the fastest way to rename or reorder options. Each row holds a display name, a reference to the field, and a sort order: Keep exactly three values per row and make every value unique; the documentation warns that extra columns can lead to unexpected results. To add an option later, type a comma after the last row and add a new one."
 },
 {
-"id": "article-47",
+"id": "article-82",
 "type": "article",
 "lang": "en",
 "title": "One chart, many views: field parameters in Power BI after the October 2026 update — Step 2: write explicit measures",
@@ -661,7 +1191,7 @@
 "text": "Step 2: write explicit measures Field parameters do not accept implicit measures (dragging a raw numeric column and letting Power BI sum it). Define explicit DAX measures first, then reference them in a second parameter for the values:"
 },
 {
-"id": "article-48",
+"id": "article-83",
 "type": "article",
 "lang": "en",
 "title": "One chart, many views: field parameters in Power BI after the October 2026 update — Step 3: create the measure parameter",
@@ -674,7 +1204,7 @@
 "text": "Step 3: create the measure parameter With those measures in place, a second parameter lets the viewer switch between the average value and how many countries have data, which is a good habit for any indicator chart: show the number, and show how much data sits behind it."
 },
 {
-"id": "article-49",
+"id": "article-84",
 "type": "article",
 "lang": "en",
 "title": "One chart, many views: field parameters in Power BI after the October 2026 update — Step 4: let the axis expand",
@@ -687,7 +1217,7 @@
 "text": "Step 4: let the axis expand Place Axis Choice on the X-axis of a column or line chart and Measure Choice in its values. Add Axis Choice to a slicer and allow multiple selections. This is where the October update helps. When a viewer selects both \"Region\" and \"Country\", the chart can now expand the axis as a hierarchy, so they see regions with their countries nested underneath, rather than having to rebuild the visual. Viewers who prefer not to use a slicer can change the axis fields through Personalize this visual , if you have enabled personalization for the report. For a cleaner slicer, right-click the parameter in the Build pane and choose Show values of the selected field ."
 },
 {
-"id": "article-50",
+"id": "article-85",
 "type": "article",
 "lang": "en",
 "title": "One chart, many views: field parameters in Power BI after the October 2026 update — Step 4: let the axis expand",
@@ -700,7 +1230,7 @@
 "text": "The slicer then behaves like a hierarchy slicer. This option works only for parameters that contain columns, not measures."
 },
 {
-"id": "article-51",
+"id": "article-86",
 "type": "article",
 "lang": "en",
 "title": "One chart, many views: field parameters in Power BI after the October 2026 update — Limits to know, and takeaways",
@@ -713,7 +1243,7 @@
 "text": "Limits to know, and takeaways Field parameters are mature, but a few constraints from the documentation will save you a support call: - AI visuals and Q&A do not work with field parameters. - Selecting nothing equals selecting everything. Viewers cannot choose \"none\", so set a sensible default selection. - Drill-through and tooltip pages cannot use a field parameter as their linked field. - Dates: a date column in a parameter loses its date hierarchy when auto date/time is on. A proper Calendar table with Year and Decade columns, as above, avoids the issue. - Live connections without a local model cannot create field parameters; DirectQuery models can, once a local model is added. In short: - Replace near-duplicate charts with"
 },
 {
-"id": "article-52",
+"id": "article-87",
 "type": "article",
 "lang": "en",
 "title": "One chart, many views: field parameters in Power BI after the October 2026 update — Limits to know, and takeaways",
@@ -726,7 +1256,7 @@
 "text": "one visual, one axis parameter and one measure parameter. - Write explicit measures early; they are required here and make models easier to test. - Edit the generated DAX to control labels and order, and keep it to three unique values per row. - After the October 2026 update, allow multi-select on the axis slicer so viewers can drill from regions to countries in the same chart. - Pair every value with a coverage measure such as \"countries reporting\" so readers know how much data sits behind each bar. Fewer visuals, clearer pages and readers who can answer their own follow-up questions: that is a good return for a few lines of DAX."
 },
 {
-"id": "snippet-53",
+"id": "snippet-88",
 "type": "snippet",
 "lang": "fr",
 "title": "Un graphique, plusieurs vues : les paramètres de champ dans Power BI après la mise à jour d'octobre 2026 — Étape 1 : créer le paramètre d'axe",
@@ -743,7 +1273,7 @@
 "codeLang": "dax"
 },
 {
-"id": "snippet-54",
+"id": "snippet-89",
 "type": "snippet",
 "lang": "fr",
 "title": "Un graphique, plusieurs vues : les paramètres de champ dans Power BI après la mise à jour d'octobre 2026 — Étape 2 : écrire des mesures explicites",
@@ -760,7 +1290,7 @@
 "codeLang": "dax"
 },
 {
-"id": "snippet-55",
+"id": "snippet-90",
 "type": "snippet",
 "lang": "fr",
 "title": "Un graphique, plusieurs vues : les paramètres de champ dans Power BI après la mise à jour d'octobre 2026 — Étape 3 : créer le paramètre de mesures",
@@ -777,7 +1307,7 @@
 "codeLang": "dax"
 },
 {
-"id": "article-56",
+"id": "article-91",
 "type": "article",
 "lang": "fr",
 "title": "Un graphique, plusieurs vues : les paramètres de champ dans Power BI après la mise à jour d'octobre 2026",
@@ -790,7 +1320,7 @@
 "text": "Les paramètres de champ permettent au lecteur de choisir ce qu'affiche un graphique. Depuis la mise à jour d'octobre 2026, les graphiques à barres, à colonnes et en courbes déploient automatiquement les axes hiérarchiques lorsque plusieurs champs sont sélectionnés. Voici comment les mettre en place, avec du DAX prêt à copier."
 },
 {
-"id": "article-57",
+"id": "article-92",
 "type": "article",
 "lang": "fr",
 "title": "Un graphique, plusieurs vues : les paramètres de champ dans Power BI après la mise à jour d'octobre 2026",
@@ -803,7 +1333,7 @@
 "text": "La plupart des pages de rapport grossissent de la même façon. On demande les ventes par région, puis par produit, puis par année, et chaque demande devient un nouveau graphique. Bientôt, la page est encombrée, lente à charger et difficile à lire. Les paramètres de champ règlent ce problème en laissant la personne qui consulte le rapport décider de ce que montre un graphique. Un graphique, un segment, plusieurs vues. La mise à jour d'octobre 2026 de Power BI les rend encore plus utiles : les graphiques à barres, à colonnes et en courbes peuvent maintenant déployer automatiquement les axes hiérarchiques lorsque plusieurs colonnes sont sélectionnées , y compris celles fournies par un paramètre de champ. Le lecteur peut changer les"
 },
 {
-"id": "article-58",
+"id": "article-93",
 "type": "article",
 "lang": "fr",
 "title": "Un graphique, plusieurs vues : les paramètres de champ dans Power BI après la mise à jour d'octobre 2026",
@@ -816,7 +1346,7 @@
 "text": "champs de l'axe avec un segment ou avec l'option Personnaliser ce visuel . Cet article présente une mise en place concrète à partir d'un modèle simple d'indicateurs de développement, semblable aux données de la Banque mondiale qui alimentent le tableau de bord de ce site. Un paramètre de champ est une petite table calculée qui énumère les champs (colonnes ou mesures) parmi lesquels le lecteur peut choisir. On le place dans l'axe ou dans les valeurs d'un visuel, puis dans un segment. Si le lecteur choisit « Région », le graphique regroupe par région; s'il choisit « Groupe de revenu », tout se réorganise aussitôt. Pas de signets, pas de visuels en double. La documentation de Microsoft signale quelques propriétés utiles"
 },
 {
-"id": "article-59",
+"id": "article-94",
 "type": "article",
 "lang": "fr",
 "title": "Un graphique, plusieurs vues : les paramètres de champ dans Power BI après la mise à jour d'octobre 2026",
@@ -829,7 +1359,7 @@
 "text": ": - Un paramètre peut combiner des champs provenant de tables différentes. - On peut mélanger mesures et dimensions dans un même paramètre, mais en pratique, un paramètre pour l'axe et un autre pour les valeurs est plus facile à maintenir. - Les paramètres de colonnes vont dans les zones d'axe; les paramètres de mesures, dans les zones de valeurs. Le modèle de l'exemple comprend une table Country (pays, région, groupe de revenu), une table Calendar (année, décennie) et une table de faits Indicators qui contient des valeurs comme le PIB par habitant ou l'accès à l'électricité."
 },
 {
-"id": "article-60",
+"id": "article-95",
 "type": "article",
 "lang": "fr",
 "title": "Un graphique, plusieurs vues : les paramètres de champ dans Power BI après la mise à jour d'octobre 2026 — Étape 1 : créer le paramètre d'axe",
@@ -842,7 +1372,7 @@
 "text": "Étape 1 : créer le paramètre d'axe Dans Power BI Desktop, ouvrez l'onglet Modélisation et choisissez Nouveau paramètre Champs . Sélectionnez les champs, nommez le paramètre, et Power BI écrit le DAX à votre place. Vous pouvez aussi modifier ce DAX directement : c'est la façon la plus rapide de renommer ou de réordonner les choix. Chaque ligne contient un nom affiché, une référence au champ et un ordre de tri : Gardez exactement trois valeurs par ligne et rendez chaque valeur unique; la documentation prévient que des colonnes supplémentaires peuvent produire des résultats inattendus. Pour ajouter un choix plus tard, mettez une virgule après la dernière ligne et ajoutez-en une nouvelle."
 },
 {
-"id": "article-61",
+"id": "article-96",
 "type": "article",
 "lang": "fr",
 "title": "Un graphique, plusieurs vues : les paramètres de champ dans Power BI après la mise à jour d'octobre 2026 — Étape 2 : écrire des mesures explicites",
@@ -855,7 +1385,7 @@
 "text": "Étape 2 : écrire des mesures explicites Les paramètres de champ n'acceptent pas les mesures implicites (glisser une colonne numérique brute et laisser Power BI en faire la somme). Définissez d'abord des mesures DAX explicites, que vous utiliserez ensuite dans un second paramètre pour les valeurs :"
 },
 {
-"id": "article-62",
+"id": "article-97",
 "type": "article",
 "lang": "fr",
 "title": "Un graphique, plusieurs vues : les paramètres de champ dans Power BI après la mise à jour d'octobre 2026 — Étape 3 : créer le paramètre de mesures",
@@ -868,7 +1398,7 @@
 "text": "Étape 3 : créer le paramètre de mesures Avec ces mesures en place, un second paramètre permet au lecteur de passer de la valeur moyenne au nombre de pays qui ont des données. C'est une bonne habitude pour tout graphique d'indicateurs : montrer le chiffre, et montrer combien de données le soutiennent."
 },
 {
-"id": "article-63",
+"id": "article-98",
 "type": "article",
 "lang": "fr",
 "title": "Un graphique, plusieurs vues : les paramètres de champ dans Power BI après la mise à jour d'octobre 2026 — Étape 4 : laisser l'axe se déployer",
@@ -881,7 +1411,7 @@
 "text": "Étape 4 : laisser l'axe se déployer Placez Axis Choice sur l'axe X d'un graphique à colonnes ou en courbes, et Measure Choice dans ses valeurs. Ajoutez Axis Choice à un segment et autorisez la sélection multiple. C'est là que la mise à jour d'octobre fait la différence. Quand le lecteur sélectionne à la fois « Région » et « Pays », le graphique peut maintenant déployer l'axe comme une hiérarchie : il voit les régions, avec leurs pays imbriqués en dessous, sans devoir reconstruire le visuel. Ceux qui préfèrent se passer du segment peuvent modifier les champs de l'axe avec Personnaliser ce visuel , si la personnalisation est activée pour le rapport. Pour un segment plus clair, cliquez avec le"
 },
 {
-"id": "article-64",
+"id": "article-99",
 "type": "article",
 "lang": "fr",
 "title": "Un graphique, plusieurs vues : les paramètres de champ dans Power BI après la mise à jour d'octobre 2026 — Étape 4 : laisser l'axe se déployer",
@@ -894,7 +1424,7 @@
 "text": "bouton droit sur le paramètre dans le volet Générer et choisissez Afficher les valeurs du champ sélectionné . Le segment se comporte alors comme un segment hiérarchique. Cette option ne fonctionne qu'avec les paramètres qui contiennent des colonnes, pas des mesures."
 },
 {
-"id": "article-65",
+"id": "article-100",
 "type": "article",
 "lang": "fr",
 "title": "Un graphique, plusieurs vues : les paramètres de champ dans Power BI après la mise à jour d'octobre 2026 — Limites à connaître, et points à retenir",
@@ -907,7 +1437,7 @@
 "text": "Limites à connaître, et points à retenir Les paramètres de champ sont éprouvés, mais quelques contraintes tirées de la documentation vous éviteront des appels de soutien : - Les visuels d'IA et Questions et réponses ne fonctionnent pas avec les paramètres de champ. - Ne rien sélectionner revient à tout sélectionner. Le lecteur ne peut pas choisir « aucun »; prévoyez donc une sélection par défaut sensée. - Les pages d'extraction et d'info-bulle ne peuvent pas utiliser un paramètre de champ comme champ lié. - Les dates : une colonne de date dans un paramètre perd sa hiérarchie de dates lorsque la date/heure automatique est activée. Une vraie table Calendar avec des colonnes Year et Decade , comme ci-dessus, évite le"
 },
 {
-"id": "article-66",
+"id": "article-101",
 "type": "article",
 "lang": "fr",
 "title": "Un graphique, plusieurs vues : les paramètres de champ dans Power BI après la mise à jour d'octobre 2026 — Limites à connaître, et points à retenir",
@@ -920,7 +1450,7 @@
 "text": "problème. - Les connexions actives sans modèle local ne permettent pas de créer des paramètres de champ; les modèles DirectQuery le peuvent, une fois un modèle local ajouté. En bref : - Remplacez les graphiques presque identiques par un seul visuel, un paramètre d'axe et un paramètre de mesures. - Écrivez tôt des mesures explicites; elles sont obligatoires ici et rendent les modèles plus faciles à tester. - Modifiez le DAX généré pour contrôler les libellés et l'ordre, en gardant trois valeurs uniques par ligne. - Depuis la mise à jour d'octobre 2026, autorisez la sélection multiple dans le segment d'axe pour que le lecteur passe des régions aux pays dans le même graphique. - Associez chaque valeur à une mesure"
 },
 {
-"id": "article-67",
+"id": "article-102",
 "type": "article",
 "lang": "fr",
 "title": "Un graphique, plusieurs vues : les paramètres de champ dans Power BI après la mise à jour d'octobre 2026 — Limites à connaître, et points à retenir",
@@ -933,7 +1463,7 @@
 "text": "de couverture comme « pays déclarants » pour que le lecteur sache combien de données se cachent derrière chaque barre. Moins de visuels, des pages plus claires et des lecteurs qui trouvent eux-mêmes la réponse à leurs questions de suivi : un bon rendement pour quelques lignes de DAX."
 },
 {
-"id": "article-68",
+"id": "article-103",
 "type": "article",
 "lang": "en",
 "title": "Financial inclusion is accelerating — and savings are leading the way",
@@ -946,7 +1476,7 @@
 "text": "The World Bank's Global Findex 2025 shows the fastest rise in formal saving in over a decade, driven by mobile phones. Here is what changed, and what it means for teams that measure financial health."
 },
 {
-"id": "article-69",
+"id": "article-104",
 "type": "article",
 "lang": "en",
 "title": "Financial inclusion is accelerating — and savings are leading the way",
@@ -959,7 +1489,7 @@
 "text": "Every few years the World Bank asks around 145,000 adults in more than 140 economies a simple set of questions: do you have an account, do you save, how do you pay and get paid? The 2025 edition of the Global Findex, based on surveys run through 2024, carries one of the most encouraging messages the series has delivered in years."
 },
 {
-"id": "article-70",
+"id": "article-105",
 "type": "article",
 "lang": "en",
 "title": "Financial inclusion is accelerating — and savings are leading the way — The headline: saving, not just access",
@@ -972,7 +1502,7 @@
 "text": "The headline: saving, not just access For a long time, financial inclusion was measured mainly by access — how many adults have an account. That number keeps climbing: nearly 80% of adults worldwide now have one, up from about half in 2011. The bigger story in 2025 is what people do with those accounts. In developing economies, 40% of adults saved in a financial account in 2024, up 16 percentage points since 2021. The World Bank describes it as the fastest rise in more than a decade. That matters because saving is where inclusion starts to change outcomes. An account that is opened for a single transfer and never used again does little for a household. An account that holds an"
 },
 {
-"id": "article-71",
+"id": "article-106",
 "type": "article",
 "lang": "en",
 "title": "Financial inclusion is accelerating — and savings are leading the way — The headline: saving, not just access",
@@ -985,7 +1515,7 @@
 "text": "emergency buffer helps a family absorb a poor harvest, a medical bill or a delayed payment without selling assets or taking expensive credit."
 },
 {
-"id": "article-72",
+"id": "article-107",
 "type": "article",
 "lang": "en",
 "title": "Financial inclusion is accelerating — and savings are leading the way — Mobile phones are doing the heavy lifting",
@@ -998,7 +1528,7 @@
 "text": "Mobile phones are doing the heavy lifting The survey points clearly to mobile technology as the driver. One in ten adults in developing economies used a mobile-money account to save in 2024, up 5 percentage points from 2021. Digital merchant payments rose too: 42% of adults in low- and middle-income countries paid a merchant digitally in 2024, compared with 35% in 2021. Sub-Saharan Africa stands out. Account ownership in the region reached 58%, up from 49% in 2021, and formal saving rose 12 points to 35% of adults. The region also has the world's highest use of mobile money. Having worked on agricultural value chains in Burkina Faso, Ghana, Benin and neighbouring countries, I find this unsurprising and very welcome. Producer"
 },
 {
-"id": "article-73",
+"id": "article-108",
 "type": "article",
 "lang": "en",
 "title": "Financial inclusion is accelerating — and savings are leading the way — Mobile phones are doing the heavy lifting",
@@ -1011,7 +1541,7 @@
 "text": "groups, processors and traders already coordinate by phone. When payments and savings move onto the same device, they become part of daily business rather than a trip to a branch."
 },
 {
-"id": "article-74",
+"id": "article-109",
 "type": "article",
 "lang": "en",
 "title": "Financial inclusion is accelerating — and savings are leading the way — Women are closing the gap",
@@ -1024,7 +1554,7 @@
 "text": "Women are closing the gap In low- and middle-income countries, women's account ownership rose from 37% in 2011 to 73% in 2024. Globally, 77% of women and 81% of men now have an account. The gap has not disappeared, but it has narrowed substantially. For programme designers this is practical, not abstract. Programmes that aim to raise women's incomes — in horticulture, food processing or small enterprise — work better when payments reach the person doing the work, in an account she controls."
 },
 {
-"id": "article-75",
+"id": "article-110",
 "type": "article",
 "lang": "en",
 "title": "Financial inclusion is accelerating — and savings are leading the way — The opportunity that remains",
@@ -1037,7 +1567,7 @@
 "text": "The opportunity that remains About 1.3 billion adults still lack access to financial services. Yet roughly 900 million of them already own a mobile phone, including 530 million with a smartphone. The infrastructure for the next wave of inclusion is, to a large extent, already in people's pockets. The report also flags a sensible caution: of the 4 billion adults in low- and middle-income economies who own a phone, only about half use a password. Growth in digital finance needs to go hand in hand with basic digital safety."
 },
 {
-"id": "article-76",
+"id": "article-111",
 "type": "article",
 "lang": "en",
 "title": "Financial inclusion is accelerating — and savings are leading the way — What this means for teams that measure financial health",
@@ -1050,7 +1580,7 @@
 "text": "What this means for teams that measure financial health If you run a programme, fund one, or analyse its results, the 2025 data suggests a few practical shifts: 1. Measure use, not just access. Track whether accounts are used to save, pay and receive money over time. \"Accounts opened\" is a starting point, not an outcome. 2. Disaggregate by gender and location from day one. National averages hide the groups that are catching up fastest, and those that are not. 3. Add a resilience indicator. A simple question — could the household cover an unexpected expense within a month? — says more about financial health than account counts alone. 4. Join survey data with administrative data. Programme records, mobile-money transaction summaries"
 },
 {
-"id": "article-77",
+"id": "article-112",
 "type": "article",
 "lang": "en",
 "title": "Financial inclusion is accelerating — and savings are leading the way — What this means for teams that measure financial health",
@@ -1063,7 +1593,7 @@
 "text": "and survey results together give a far clearer picture than any one source. A well-designed dashboard can bring them into one view for decision-makers. 5. Use the public microdata. The Findex microdata is free to download and well documented. It makes an excellent benchmark for your own survey results."
 },
 {
-"id": "article-78",
+"id": "article-113",
 "type": "article",
 "lang": "en",
 "title": "Financial inclusion is accelerating — and savings are leading the way — Why I find this encouraging",
@@ -1076,7 +1606,7 @@
 "text": "Why I find this encouraging Good data changes conversations. Ten years ago, debates about financial inclusion often relied on anecdotes. Today, a consistent global survey lets anyone compare countries, track progress and focus effort where it is most needed. The 2025 results show that well-designed digital tools, combined with patient work on the ground, are helping hundreds of millions of people build a financial cushion. That is progress worth measuring well. If your team is working out how to measure financial health or programme impact, I'd be glad to compare notes."
 },
 {
-"id": "article-79",
+"id": "article-114",
 "type": "article",
 "lang": "fr",
 "title": "L'inclusion financière s'accélère, et l'épargne mène la marche",
@@ -1089,7 +1619,7 @@
 "text": "Le Global Findex 2025 de la Banque mondiale montre la plus forte hausse de l'épargne formelle en plus de dix ans, portée par le téléphone mobile. Ce qui a changé, et ce que cela signifie pour les équipes qui mesurent la santé financière."
 },
 {
-"id": "article-80",
+"id": "article-115",
 "type": "article",
 "lang": "fr",
 "title": "L'inclusion financière s'accélère, et l'épargne mène la marche",
@@ -1102,7 +1632,7 @@
 "text": "Toutes les quelques années, la Banque mondiale pose à environ 145 000 adultes, dans plus de 140 économies, une série de questions simples : avez-vous un compte, épargnez-vous, comment payez-vous et êtes-vous payé ? L'édition 2025 du Global Findex, fondée sur des enquêtes menées en 2024, livre l'un des messages les plus encourageants de la série depuis des années."
 },
 {
-"id": "article-81",
+"id": "article-116",
 "type": "article",
 "lang": "fr",
 "title": "L'inclusion financière s'accélère, et l'épargne mène la marche — L'essentiel : l'épargne, pas seulement l'accès",
@@ -1115,7 +1645,7 @@
 "text": "L'essentiel : l'épargne, pas seulement l'accès Pendant longtemps, on a mesuré l'inclusion financière surtout par l'accès, c'est-à-dire le nombre d'adultes titulaires d'un compte. Ce chiffre continue de progresser : près de 80 % des adultes dans le monde ont aujourd'hui un compte, contre environ la moitié en 2011. Le fait marquant de 2025 est ailleurs : l'usage de ces comptes. Dans les économies en développement, 40 % des adultes ont épargné sur un compte financier en 2024, soit 16 points de pourcentage de plus qu'en 2021. La Banque mondiale y voit la hausse la plus rapide depuis plus d'une décennie. C'est important, car l'épargne est le point où l'inclusion commence à changer la vie des gens. Un compte ouvert pour un"
 },
 {
-"id": "article-82",
+"id": "article-117",
 "type": "article",
 "lang": "fr",
 "title": "L'inclusion financière s'accélère, et l'épargne mène la marche — L'essentiel : l'épargne, pas seulement l'accès",
@@ -1128,7 +1658,7 @@
 "text": "seul virement puis abandonné aide peu un ménage. Un compte qui contient une réserve permet d'absorber une mauvaise récolte, une dépense de santé ou un paiement en retard sans vendre ses biens ni s'endetter à prix fort."
 },
 {
-"id": "article-83",
+"id": "article-118",
 "type": "article",
 "lang": "fr",
 "title": "L'inclusion financière s'accélère, et l'épargne mène la marche — Le téléphone mobile fait le gros du travail",
@@ -1141,7 +1671,7 @@
 "text": "Le téléphone mobile fait le gros du travail L'enquête désigne clairement la technologie mobile comme moteur. Un adulte sur dix dans les économies en développement a utilisé un compte de monnaie mobile pour épargner en 2024, en hausse de 5 points depuis 2021. Les paiements numériques aux commerçants progressent aussi : 42 % des adultes des pays à revenu faible et intermédiaire ont payé un commerçant de façon numérique en 2024, contre 35 % en 2021. L'Afrique subsaharienne se distingue. La détention de compte y atteint 58 %, contre 49 % en 2021, et l'épargne formelle a gagné 12 points pour atteindre 35 % des adultes. La région affiche aussi le plus fort usage de la monnaie mobile au monde. Pour"
 },
 {
-"id": "article-84",
+"id": "article-119",
 "type": "article",
 "lang": "fr",
 "title": "L'inclusion financière s'accélère, et l'épargne mène la marche — Le téléphone mobile fait le gros du travail",
@@ -1154,7 +1684,7 @@
 "text": "avoir travaillé sur des chaînes de valeur agricoles au Burkina Faso, au Ghana, au Bénin et dans les pays voisins, ce constat ne me surprend pas, et il me réjouit. Les groupements de producteurs, les transformateurs et les commerçants se coordonnent déjà par téléphone. Quand les paiements et l'épargne passent par le même appareil, ils s'intègrent à l'activité quotidienne au lieu d'exiger un passage en agence."
 },
 {
-"id": "article-85",
+"id": "article-120",
 "type": "article",
 "lang": "fr",
 "title": "L'inclusion financière s'accélère, et l'épargne mène la marche — Les femmes réduisent l'écart",
@@ -1167,7 +1697,7 @@
 "text": "Les femmes réduisent l'écart Dans les pays à revenu faible et intermédiaire, la détention de compte chez les femmes est passée de 37 % en 2011 à 73 % en 2024. À l'échelle mondiale, 77 % des femmes et 81 % des hommes ont désormais un compte. L'écart n'a pas disparu, mais il s'est nettement réduit. Pour qui conçoit des programmes, c'est concret. Les programmes qui visent à accroître le revenu des femmes, en horticulture, en transformation alimentaire ou dans les petites entreprises, fonctionnent mieux quand les paiements parviennent à la personne qui fait le travail, sur un compte qu'elle contrôle."
 },
 {
-"id": "article-86",
+"id": "article-121",
 "type": "article",
 "lang": "fr",
 "title": "L'inclusion financière s'accélère, et l'épargne mène la marche — L'occasion qui reste à saisir",
@@ -1180,7 +1710,7 @@
 "text": "L'occasion qui reste à saisir Environ 1,3 milliard d'adultes n'ont toujours pas accès aux services financiers. Pourtant, quelque 900 millions d'entre eux possèdent déjà un téléphone mobile, dont 530 millions un téléphone intelligent. L'infrastructure de la prochaine vague d'inclusion est, en bonne partie, déjà dans leur poche. Le rapport rappelle aussi une précaution utile : sur les 4 milliards d'adultes des économies à revenu faible et intermédiaire qui possèdent un téléphone, environ la moitié seulement utilise un mot de passe. La croissance de la finance numérique doit aller de pair avec une sécurité numérique de base."
 },
 {
-"id": "article-87",
+"id": "article-122",
 "type": "article",
 "lang": "fr",
 "title": "L'inclusion financière s'accélère, et l'épargne mène la marche — Ce que cela signifie pour les équipes qui mesurent la santé financière",
@@ -1193,7 +1723,7 @@
 "text": "Ce que cela signifie pour les équipes qui mesurent la santé financière Si vous gérez un programme, le financez ou en analysez les résultats, les données de 2025 invitent à quelques changements concrets : 1. Mesurer l'usage, pas seulement l'accès. Suivez dans le temps l'utilisation des comptes pour épargner, payer et recevoir de l'argent. Le nombre de comptes ouverts est un point de départ, pas un résultat. 2. Ventiler par genre et par lieu dès le départ. Les moyennes nationales masquent les groupes qui rattrapent leur retard le plus vite, et ceux qui stagnent. 3. Ajouter un indicateur de résilience. Une question simple — le ménage pourrait-il couvrir une dépense imprévue en moins d'un mois ? — en dit plus sur"
 },
 {
-"id": "article-88",
+"id": "article-123",
 "type": "article",
 "lang": "fr",
 "title": "L'inclusion financière s'accélère, et l'épargne mène la marche — Ce que cela signifie pour les équipes qui mesurent la santé financière",
@@ -1206,7 +1736,7 @@
 "text": "la santé financière que le seul nombre de comptes. 4. Croiser enquêtes et données administratives. Les dossiers de programme, les résumés de transactions de monnaie mobile et les résultats d'enquête donnent ensemble une image bien plus claire qu'une source isolée. Un tableau de bord bien conçu peut les réunir en une seule vue pour les décideurs. 5. Utiliser les microdonnées publiques. Les microdonnées du Findex sont gratuites et bien documentées. Elles constituent un excellent point de comparaison pour vos propres enquêtes."
 },
 {
-"id": "article-89",
+"id": "article-124",
 "type": "article",
 "lang": "fr",
 "title": "L'inclusion financière s'accélère, et l'épargne mène la marche — Pourquoi je trouve cela encourageant",
@@ -1219,7 +1749,7 @@
 "text": "Pourquoi je trouve cela encourageant De bonnes données changent les conversations. Il y a dix ans, les débats sur l'inclusion financière reposaient souvent sur des anecdotes. Aujourd'hui, une enquête mondiale cohérente permet à chacun de comparer les pays, de suivre les progrès et de concentrer les efforts là où ils comptent le plus. Les résultats de 2025 montrent que des outils numériques bien conçus, alliés à un travail patient sur le terrain, aident des centaines de millions de personnes à se constituer un coussin financier. C'est un progrès qui mérite d'être bien mesuré. Si votre équipe cherche comment mesurer la santé financière ou l'impact d'un programme, j'échangerai volontiers avec vous."
 },
 {
-"id": "snippet-90",
+"id": "snippet-125",
 "type": "snippet",
 "lang": "en",
 "title": "Five SQL window-function patterns every analyst should keep handy — 1. Remove duplicates: keep only the latest version of each record",
@@ -1236,7 +1766,7 @@
 "codeLang": "sql"
 },
 {
-"id": "snippet-91",
+"id": "snippet-126",
 "type": "snippet",
 "lang": "en",
 "title": "Five SQL window-function patterns every analyst should keep handy — 2. Running total within a group",
@@ -1253,7 +1783,7 @@
 "codeLang": "sql"
 },
 {
-"id": "snippet-92",
+"id": "snippet-127",
 "type": "snippet",
 "lang": "en",
 "title": "Five SQL window-function patterns every analyst should keep handy — 3. Change versus the previous period",
@@ -1270,7 +1800,7 @@
 "codeLang": "sql"
 },
 {
-"id": "snippet-93",
+"id": "snippet-128",
 "type": "snippet",
 "lang": "en",
 "title": "Five SQL window-function patterns every analyst should keep handy — 4. Share of the total",
@@ -1287,7 +1817,7 @@
 "codeLang": "sql"
 },
 {
-"id": "snippet-94",
+"id": "snippet-129",
 "type": "snippet",
 "lang": "en",
 "title": "Five SQL window-function patterns every analyst should keep handy — 5. Top N within each group",
@@ -1304,7 +1834,7 @@
 "codeLang": "sql"
 },
 {
-"id": "snippet-95",
+"id": "snippet-130",
 "type": "snippet",
 "lang": "en",
 "title": "Five SQL window-function patterns every analyst should keep handy — Bonus: a complete calendar of months",
@@ -1321,7 +1851,7 @@
 "codeLang": "sql"
 },
 {
-"id": "article-96",
+"id": "article-131",
 "type": "article",
 "lang": "en",
 "title": "Five SQL window-function patterns every analyst should keep handy",
@@ -1334,7 +1864,7 @@
 "text": "Deduplicate records, build running totals, compare periods, compute shares and rank within groups — five copy-ready T-SQL patterns that also run in Microsoft Fabric warehouses."
 },
 {
-"id": "article-97",
+"id": "article-132",
 "type": "article",
 "lang": "en",
 "title": "Five SQL window-function patterns every analyst should keep handy",
@@ -1347,7 +1877,7 @@
 "text": "Window functions are the single most useful step up from basic SQL. They let you calculate across related rows — the previous month, the rest of a region, the latest version of a record — without collapsing your data the way GROUP BY does. The OVER clause that powers them is supported across SQL Server, Azure SQL, and the Warehouse and SQL analytics endpoint in Microsoft Fabric, so the patterns below travel well between platforms. All examples use one simple table: Column Meaning --- --- order_id Order identifier customer_id Customer region Sales region order_date Date of the order amount Order value updated_at When the row was last changed"
 },
 {
-"id": "article-98",
+"id": "article-133",
 "type": "article",
 "lang": "en",
 "title": "Five SQL window-function patterns every analyst should keep handy — 1. Remove duplicates: keep only the latest version of each record",
@@ -1360,7 +1890,7 @@
 "text": "1. Remove duplicates: keep only the latest version of each record Source systems often send the same record several times. ROW_NUMBER numbers the versions so you can keep the newest one. Add a second column to the ORDER BY (for example an ingestion ID) if two versions can share the same timestamp; otherwise the winner is arbitrary."
 },
 {
-"id": "article-99",
+"id": "article-134",
 "type": "article",
 "lang": "en",
 "title": "Five SQL window-function patterns every analyst should keep handy — 2. Running total within a group",
@@ -1373,7 +1903,7 @@
 "text": "2. Running total within a group A cumulative sum is one line. Specify the frame explicitly with ROWS : Why ROWS ? When you write ORDER BY without a frame, the default is RANGE UNBOUNDED PRECEDING AND CURRENT ROW , which treats rows with the same date as one block. Two orders on the same day would then show the same running total. ROWS moves one row at a time."
 },
 {
-"id": "article-100",
+"id": "article-135",
 "type": "article",
 "lang": "en",
 "title": "Five SQL window-function patterns every analyst should keep handy — 3. Change versus the previous period",
@@ -1386,7 +1916,7 @@
 "text": "3. Change versus the previous period Aggregate first, then compare each month with the one before using LAG . NULLIF avoids a divide-by-zero error. LAG looks at the previous row, not the previous calendar month. If a region can have months with no sales, build a complete month list first (see the bonus below) so gaps don't distort the comparison."
 },
 {
-"id": "article-101",
+"id": "article-136",
 "type": "article",
 "lang": "en",
 "title": "Five SQL window-function patterns every analyst should keep handy — 4. Share of the total",
@@ -1399,7 +1929,7 @@
 "text": "4. Share of the total A window aggregate with no ORDER BY returns the group total on every row, which makes percentages straightforward: The SUM(SUM(amount)) is not a typo: the inner SUM is the GROUP BY aggregate, and the outer one adds those results up across the window."
 },
 {
-"id": "article-102",
+"id": "article-137",
 "type": "article",
 "lang": "en",
 "title": "Five SQL window-function patterns every analyst should keep handy — 5. Top N within each group",
@@ -1412,7 +1942,7 @@
 "text": "5. Top N within each group To list the three largest customers in each region, rank them and filter: Use DENSE_RANK when ties should share a place, and ROW_NUMBER when you need exactly three rows per group."
 },
 {
-"id": "article-103",
+"id": "article-138",
 "type": "article",
 "lang": "en",
 "title": "Five SQL window-function patterns every analyst should keep handy — Bonus: a complete calendar of months",
@@ -1425,7 +1955,7 @@
 "text": "Bonus: a complete calendar of months On SQL Server 2022 and Azure SQL, GENERATE_SERIES creates a number sequence you can turn into dates — handy for filling gaps before pattern 3. It needs database compatibility level 160 or higher; check your platform's documentation before relying on it elsewhere. Left-join your monthly totals to this list and replace missing revenue with zero using COALESCE ."
 },
 {
-"id": "article-104",
+"id": "article-139",
 "type": "article",
 "lang": "en",
 "title": "Five SQL window-function patterns every analyst should keep handy — Quick checklist",
@@ -1438,7 +1968,7 @@
 "text": "Quick checklist - Always include a tie-breaker in ORDER BY inside OVER when the order must be deterministic. - Prefer ROWS frames for running totals. - Aggregate to the grain you want (day, month) before using LAG or LEAD . - Wrap divisors in NULLIF(..., 0) . These five patterns cover a large share of everyday reporting logic. Once they become habits, many queries that used to need temporary tables or spreadsheet steps shrink to a single readable statement."
 },
 {
-"id": "snippet-105",
+"id": "snippet-140",
 "type": "snippet",
 "lang": "fr",
 "title": "Cinq modèles SQL de fonctions de fenêtrage à garder sous la main — 1. Dédoublonner : garder uniquement la dernière version de chaque enregistrement",
@@ -1455,7 +1985,7 @@
 "codeLang": "sql"
 },
 {
-"id": "snippet-106",
+"id": "snippet-141",
 "type": "snippet",
 "lang": "fr",
 "title": "Cinq modèles SQL de fonctions de fenêtrage à garder sous la main — 2. Cumul au sein d'un groupe",
@@ -1472,7 +2002,7 @@
 "codeLang": "sql"
 },
 {
-"id": "snippet-107",
+"id": "snippet-142",
 "type": "snippet",
 "lang": "fr",
 "title": "Cinq modèles SQL de fonctions de fenêtrage à garder sous la main — 3. Variation par rapport à la période précédente",
@@ -1489,7 +2019,7 @@
 "codeLang": "sql"
 },
 {
-"id": "snippet-108",
+"id": "snippet-143",
 "type": "snippet",
 "lang": "fr",
 "title": "Cinq modèles SQL de fonctions de fenêtrage à garder sous la main — 4. Part du total",
@@ -1506,7 +2036,7 @@
 "codeLang": "sql"
 },
 {
-"id": "snippet-109",
+"id": "snippet-144",
 "type": "snippet",
 "lang": "fr",
 "title": "Cinq modèles SQL de fonctions de fenêtrage à garder sous la main — 5. Les N premiers de chaque groupe",
@@ -1523,7 +2053,7 @@
 "codeLang": "sql"
 },
 {
-"id": "snippet-110",
+"id": "snippet-145",
 "type": "snippet",
 "lang": "fr",
 "title": "Cinq modèles SQL de fonctions de fenêtrage à garder sous la main — Bonus : un calendrier complet des mois",
@@ -1540,7 +2070,7 @@
 "codeLang": "sql"
 },
 {
-"id": "article-111",
+"id": "article-146",
 "type": "article",
 "lang": "fr",
 "title": "Cinq modèles SQL de fonctions de fenêtrage à garder sous la main",
@@ -1553,7 +2083,7 @@
 "text": "Dédoublonner des enregistrements, calculer des cumuls, comparer des périodes, obtenir des parts et classer au sein de groupes : cinq modèles T-SQL prêts à copier, qui fonctionnent aussi dans les entrepôts Microsoft Fabric."
 },
 {
-"id": "article-112",
+"id": "article-147",
 "type": "article",
 "lang": "fr",
 "title": "Cinq modèles SQL de fonctions de fenêtrage à garder sous la main",
@@ -1566,7 +2096,7 @@
 "text": "Les fonctions de fenêtrage sont le progrès le plus utile après les bases du SQL. Elles permettent de calculer sur des lignes liées entre elles — le mois précédent, le reste d'une région, la version la plus récente d'un enregistrement — sans regrouper les données comme le fait GROUP BY . La clause OVER qui les rend possibles est prise en charge par SQL Server, Azure SQL, ainsi que par l'entrepôt (Warehouse) et le point de terminaison d'analytique SQL de Microsoft Fabric. Les modèles ci-dessous se transposent donc facilement d'une plateforme à l'autre. Tous les exemples utilisent une seule table simple : Colonne Signification --- --- order_id Identifiant de commande customer_id Client region Région de vente order_date Date de la commande"
 },
 {
-"id": "article-113",
+"id": "article-148",
 "type": "article",
 "lang": "fr",
 "title": "Cinq modèles SQL de fonctions de fenêtrage à garder sous la main",
@@ -1579,7 +2109,7 @@
 "text": "amount Montant de la commande updated_at Date de dernière modification de la ligne"
 },
 {
-"id": "article-114",
+"id": "article-149",
 "type": "article",
 "lang": "fr",
 "title": "Cinq modèles SQL de fonctions de fenêtrage à garder sous la main — 1. Dédoublonner : garder uniquement la dernière version de chaque enregistrement",
@@ -1592,7 +2122,7 @@
 "text": "1. Dédoublonner : garder uniquement la dernière version de chaque enregistrement Les systèmes sources envoient souvent plusieurs fois le même enregistrement. ROW_NUMBER numérote les versions pour conserver la plus récente. Ajoutez une deuxième colonne dans l' ORDER BY (par exemple un identifiant de chargement) si deux versions peuvent avoir le même horodatage ; sinon, le choix de la ligne gagnante est arbitraire."
 },
 {
-"id": "article-115",
+"id": "article-150",
 "type": "article",
 "lang": "fr",
 "title": "Cinq modèles SQL de fonctions de fenêtrage à garder sous la main — 2. Cumul au sein d'un groupe",
@@ -1605,7 +2135,7 @@
 "text": "2. Cumul au sein d'un groupe Une somme cumulée tient en une ligne. Précisez explicitement le cadre avec ROWS : Pourquoi ROWS ? Avec un ORDER BY sans cadre, la valeur par défaut est RANGE UNBOUNDED PRECEDING AND CURRENT ROW , qui traite les lignes ayant la même date comme un seul bloc. Deux commandes du même jour afficheraient alors le même cumul. ROWS avance ligne par ligne."
 },
 {
-"id": "article-116",
+"id": "article-151",
 "type": "article",
 "lang": "fr",
 "title": "Cinq modèles SQL de fonctions de fenêtrage à garder sous la main — 3. Variation par rapport à la période précédente",
@@ -1618,7 +2148,7 @@
 "text": "3. Variation par rapport à la période précédente Agrégez d'abord, puis comparez chaque mois au précédent avec LAG . NULLIF évite l'erreur de division par zéro. LAG regarde la ligne précédente, pas le mois civil précédent. Si une région peut avoir des mois sans ventes, construisez d'abord une liste complète des mois (voir le bonus) pour que les trous ne faussent pas la comparaison."
 },
 {
-"id": "article-117",
+"id": "article-152",
 "type": "article",
 "lang": "fr",
 "title": "Cinq modèles SQL de fonctions de fenêtrage à garder sous la main — 4. Part du total",
@@ -1631,7 +2161,7 @@
 "text": "4. Part du total Un agrégat de fenêtre sans ORDER BY renvoie le total du groupe sur chaque ligne, ce qui simplifie le calcul des pourcentages : Le SUM(SUM(amount)) n'est pas une coquille : le SUM intérieur est l'agrégat du GROUP BY , et l'extérieur additionne ces résultats sur la fenêtre."
 },
 {
-"id": "article-118",
+"id": "article-153",
 "type": "article",
 "lang": "fr",
 "title": "Cinq modèles SQL de fonctions de fenêtrage à garder sous la main — 5. Les N premiers de chaque groupe",
@@ -1644,7 +2174,7 @@
 "text": "5. Les N premiers de chaque groupe Pour afficher les trois plus gros clients de chaque région, classez-les puis filtrez : Utilisez DENSE_RANK quand des ex æquo doivent partager le même rang, et ROW_NUMBER quand il vous faut exactement trois lignes par groupe."
 },
 {
-"id": "article-119",
+"id": "article-154",
 "type": "article",
 "lang": "fr",
 "title": "Cinq modèles SQL de fonctions de fenêtrage à garder sous la main — Bonus : un calendrier complet des mois",
@@ -1657,7 +2187,7 @@
 "text": "Bonus : un calendrier complet des mois Sur SQL Server 2022 et Azure SQL, GENERATE_SERIES crée une suite de nombres que l'on peut transformer en dates, ce qui est pratique pour combler les trous avant le modèle 3. Elle exige un niveau de compatibilité de base de données de 160 ou plus ; vérifiez la documentation de votre plateforme avant de vous y fier ailleurs. Faites ensuite une jointure externe gauche de vos totaux mensuels sur cette liste et remplacez les revenus manquants par zéro avec COALESCE ."
 },
 {
-"id": "article-120",
+"id": "article-155",
 "type": "article",
 "lang": "fr",
 "title": "Cinq modèles SQL de fonctions de fenêtrage à garder sous la main — Aide-mémoire",
@@ -1670,7 +2200,7 @@
 "text": "Aide-mémoire - Ajoutez toujours un critère de départage dans l' ORDER BY d'un OVER quand l'ordre doit être déterministe. - Préférez un cadre ROWS pour les cumuls. - Agrégez au bon niveau (jour, mois) avant d'utiliser LAG ou LEAD . - Protégez les diviseurs avec NULLIF(..., 0) . Ces cinq modèles couvrent une grande part de la logique de rapport du quotidien. Une fois devenus des réflexes, bien des requêtes qui exigeaient des tables temporaires ou des étapes dans un tableur se réduisent à une seule instruction lisible."
 },
 {
-"id": "project-121",
+"id": "project-156",
 "type": "project",
 "lang": "en",
 "title": "Financial Resilience Assessment Framework",
@@ -1681,7 +2211,7 @@
 "text": "Developing comprehensive framework to measure and improve financial well-being across Canadian communities. Objectives: Design standardized financial health metrics; Create interactive assessment tools; Develop policy recommendations for financial inclusion Outcomes: Framework adopted by 15+ community organizations; Generated actionable insights for policy makers; Improved financial literacy program design Tools: R, Python, Power BI, Statistical Modeling"
 },
 {
-"id": "project-122",
+"id": "project-157",
 "type": "project",
 "lang": "en",
 "title": "Multi-Country Agricultural Development Initiative",
@@ -1692,7 +2222,7 @@
 "text": "Led comprehensive agricultural market analysis and development strategy across multiple African countries focusing on food security and sustainable farming practices. Objectives: Assess agricultural market dynamics in 5 countries; Develop sustainable farming transition strategies; Design financial inclusion programs for farmers Outcomes: Increased farmer income by average 35% across target regions; Improved food security indicators in project areas; Established 12 cooperative farming groups Tools: Stata, GIS Mapping, Survey Design, Economic Modeling"
 },
 {
-"id": "project-123",
+"id": "project-158",
 "type": "project",
 "lang": "en",
 "title": "EU Trade Facilitation Program",
@@ -1703,7 +2233,7 @@
 "text": "Analyzed trade barriers and opportunities for African agricultural exports to EU markets, developing comprehensive trade facilitation strategies. Objectives: Identify regulatory and logistical trade barriers; Develop market entry strategies for African exporters; Create trade facilitation frameworks Outcomes: Facilitated $2.3M in new export agreements; Reduced export processing time by 40%; Trained 150+ exporters on EU compliance requirements Tools: Market Analysis Tools, Trade Data Analysis, Excel, Presentation Tools"
 },
 {
-"id": "project-124",
+"id": "project-159",
 "type": "project",
 "lang": "en",
 "title": "Youth Entrepreneurship Development Program",
@@ -1714,7 +2244,7 @@
 "text": "Designed and implemented comprehensive support system for young African entrepreneurs, focusing on business model development and investment readiness. Objectives: Develop scalable business models for youth entrepreneurs; Improve investment readiness and access to funding; Create mentorship and capacity building programs Outcomes: Supported 25+ young entrepreneurs to scale their businesses; Generated $1.8M in follow-on investment for alumni; Created sustainable mentorship network across 12 countries Tools: Financial Modeling, Business Planning Tools, Data Analytics"
 },
 {
-"id": "project-125",
+"id": "project-160",
 "type": "project",
 "lang": "en",
 "title": "Climate-Resilient Agriculture Study",
@@ -1725,7 +2255,7 @@
 "text": "Comprehensive analysis of climate change impacts on agricultural productivity with development of adaptation strategies for smallholder farmers. Objectives: Assess climate vulnerability in agricultural systems; Develop climate adaptation strategies; Design resilient agricultural financing mechanisms Outcomes: Created climate adaptation toolkit for 500+ farmers; Established climate-smart agriculture practices; Secured $800K in climate adaptation funding Tools: Climate Data Analysis, R, GIS, Economic Modeling"
 },
 {
-"id": "project-126",
+"id": "project-161",
 "type": "project",
 "lang": "en",
 "title": "Financial Resilience Institute – Global Framework",
@@ -1734,7 +2264,7 @@
 "text": "Location: Vancouver, Canada. As Senior Data Analyst & Consultant, led the development of a comprehensive framework for assessing financial resilience across Canada and globally."
 },
 {
-"id": "project-127",
+"id": "project-162",
 "type": "project",
 "lang": "en",
 "title": "Hortiplus - Gender Transformative Horticulture",
@@ -1743,7 +2273,7 @@
 "text": "Location: Burkina Faso. Gender transformative diversification program increasing production of horticulture crops by 50%, enhancing climate resilience and food & nutrition security."
 },
 {
-"id": "project-128",
+"id": "project-163",
 "type": "project",
 "lang": "en",
 "title": "Rice Mill Academy - Regional Capacity Building",
@@ -1752,7 +2282,7 @@
 "text": "Location: Burkina Faso, Côte d'Ivoire, Ghana, Nigeria. Business advisory & coaching for rice mills across West Africa. Designed data-driven capacity-building courses to strengthen market-oriented value chains under ECOWAS."
 },
 {
-"id": "project-129",
+"id": "project-164",
 "type": "project",
 "lang": "en",
 "title": "Burkina DryMore - Value Chain Development",
@@ -1761,7 +2291,7 @@
 "text": "Location: Burkina Faso. Developed hibiscus, fonio, ginger, and dried meat value chains enabling year-round factory utilization. Conducted market research and created strategic partnerships."
 },
 {
-"id": "project-130",
+"id": "project-165",
 "type": "project",
 "lang": "en",
 "title": "Youth-led Compost Enterprises",
@@ -1770,7 +2300,7 @@
 "text": "Location: Burkina Faso. Established 15 youth-led compost businesses leveraging mango waste; supported equipment acquisition and improved production efficiency."
 },
 {
-"id": "project-131",
+"id": "project-166",
 "type": "project",
 "lang": "en",
 "title": "Dried Pineapple Export Development",
@@ -1779,7 +2309,7 @@
 "text": "Location: Benin. Evaluated Benin's dried pineapple sector to meet EU quality standards; supported women’s inclusion and plant performance improvements."
 },
 {
-"id": "project-132",
+"id": "project-167",
 "type": "project",
 "lang": "en",
 "title": "Dried Mango Export Coaching",
@@ -1788,7 +2318,7 @@
 "text": "Location: Burkina Faso. Provided business coaching to eight factories to boost EU and regional exports of dried mango; strengthened market penetration and capacity."
 },
 {
-"id": "project-133",
+"id": "project-168",
 "type": "project",
 "lang": "en",
 "title": "Dairy Sector Feasibility Study",
@@ -1797,7 +2327,7 @@
 "text": "Location: Burundi. Assessed demand/supply dynamics, profitability of dairy production/processing, and competitiveness; proposed an expansion blueprint for modern dairy supply chains."
 },
 {
-"id": "project-134",
+"id": "project-169",
 "type": "project",
 "lang": "en",
 "title": "Food Environment Assessment – Poultry Sector",
@@ -1806,7 +2336,7 @@
 "text": "Location: Burkina Faso. Evaluated the chicken sector's food environment and nutritious food consumption patterns; recommended policy measures to enhance sector sustainability and nutrition. Comprehensive portfolio of specialized development initiatives Partners: African Leadership Academy & Mastercard Foundation"
 },
 {
-"id": "skills-135",
+"id": "skills-170",
 "type": "skills",
 "lang": "en",
 "title": "Systems Analysis & Data Engineering",
@@ -1815,7 +2345,7 @@
 "text": "Systems Analysis & Data Engineering: Microsoft Fabric (lakehouses, warehouses, pipelines), Microsoft Dynamics 365 F&O (Synapse Link, reporting and analytics support), SQL (T-SQL, Spark SQL), Power BI semantic models and DAX, Systems analysis and requirements, Git and GitHub."
 },
 {
-"id": "skills-136",
+"id": "skills-171",
 "type": "skills",
 "lang": "en",
 "title": "Data Analytics & Statistical Analysis",
@@ -1824,7 +2354,7 @@
 "text": "Data Analytics & Statistical Analysis: R Programming (Expert), Python (Advanced), Stata (Expert), SPSS (Advanced), SQL (Intermediate)."
 },
 {
-"id": "skills-137",
+"id": "skills-172",
 "type": "skills",
 "lang": "en",
 "title": "Data Visualization & Reporting",
@@ -1833,7 +2363,7 @@
 "text": "Data Visualization & Reporting: Power BI (Expert), Tableau (Advanced), Excel Advanced (Expert), Dashboard Design (Expert)."
 },
 {
-"id": "skills-138",
+"id": "skills-173",
 "type": "skills",
 "lang": "en",
 "title": "Domain Expertise",
@@ -1842,7 +2372,7 @@
 "text": "economic_development : category : Economic Development & Policy , areas : Policy Analysis and Development , Market Research and Intelligence , Financial Inclusion Strategies , Impact Assessment and Evaluation , Economic Modeling and Forecasting , financial_resilience : category : Financial Resilience & Health , areas : Financial Health Assessment , Resilience Modeling and Analysis , Well-being Measurement Frameworks , Risk Assessment and Mitigation , Financial Inclusion Programs , agricultural_economics : category : Agricultural Economics & Food Security , areas : Food Security and Nutrition Analysis , Agricultural Market Dynamics , Supply Chain Optimization , Rural Development Strategies , Climate-Resilient Agriculture"
 },
 {
-"id": "skills-139",
+"id": "skills-174",
 "type": "skills",
 "lang": "en",
 "title": "Management Skills",
@@ -1851,7 +2381,7 @@
 "text": "project_management : category : Project & Team Management , certifications : PMP - Project Management Professional , skills : Multi-country Project Coordination , Stakeholder Management , Risk Management , Budget Management , Team Leadership"
 },
 {
-"id": "skills-140",
+"id": "skills-175",
 "type": "skills",
 "lang": "en",
 "title": "Languages",
@@ -1860,7 +2390,7 @@
 "text": "English : level : Fluent , note : Professional working proficiency , French : level : Native , note : Mother tongue , Swahili : level : Conversational , note : East African regional work , Lingala : level : Conversational , note : Central African regional work"
 },
 {
-"id": "experience-141",
+"id": "experience-176",
 "type": "experience",
 "lang": "en",
 "title": "Data Systems Analyst",
@@ -1869,7 +2399,7 @@
 "text": "Data Systems Analyst (2026 - Present, Ottawa, Canada). Enterprise data role combining data engineering, analytics and applied data science. Builds and maintains reliable pipelines and integrations across enterprise systems (ERP, PLM, MES) and analytics platforms, producing trusted datasets for reporting, advanced analytics and AI use cases. Designs and optimises Power BI semantic models — including Direct Lake — for self-serve analytics, and develops dashboards and analytics products for Finance, Operations, Commercial, HR, Legal and IT stakeholders. Builds and maintains scalable data pipelines and integrations across enterprise systems (ERP, PLM, MES) and analytics platforms Designs and optimises semantic models (including Direct Lake) for self-serve analytics and consistent business logic Applies statistical and ML methods — forecasting, A/B testing, anomaly detection — for predictive insight Documents data flows, definitions and metadata in the data catalog; contributes to governance, security standards and KPI standardisation Drives continuous improvement through automation, monitoring and performance tuning"
 },
 {
-"id": "experience-142",
+"id": "experience-177",
 "type": "experience",
 "lang": "en",
 "title": "Senior Data Analyst and Consultant, Financial Resilience Institute",
@@ -1878,7 +2408,7 @@
 "text": "Senior Data Analyst and Consultant, Financial Resilience Institute (October 2024 - June 2026, Vancouver, Canada). Led complex data analyses and strategic consulting to advance financial resilience across Canada and globally. Conducting multivariate and regression modeling to uncover financial health trends Managing multiple planned and ad-hoc research projects Developing customized reports and interactive dashboards for clients Ensuring robust data governance and compliance standards"
 },
 {
-"id": "experience-143",
+"id": "experience-178",
 "type": "experience",
 "lang": "en",
 "title": "Senior Business Development Consultant, Economic Sense",
@@ -1887,7 +2417,7 @@
 "text": "Senior Business Development Consultant, Economic Sense (March 2024 - August 2024, Durban, South Africa). Led multinational teams on large-scale projects across finance, agriculture, and emerging markets. Expanded client portfolios by 25% through strategic growth initiatives Consulted on financial modeling and investment strategies for public-private partnerships Conducted advanced market analyses and competitive intelligence Designed business continuity and risk mitigation frameworks"
 },
 {
-"id": "experience-144",
+"id": "experience-179",
 "type": "experience",
 "lang": "en",
 "title": "Business Development Consultant, Economic Sense",
@@ -1896,7 +2426,7 @@
 "text": "Business Development Consultant, Economic Sense (October 2021 - March 2024, Durban, South Africa). Developed financial models and managed diverse project portfolios including agriculture, climate change, and financial health initiatives. Developed over 20 financial models, improving client profitability by 30% Led international consulting projects for EU, GIZ, and World Bank Executed comprehensive market research and business planning Secured funding for multi-country development programs"
 },
 {
-"id": "experience-145",
+"id": "experience-180",
 "type": "experience",
 "lang": "en",
 "title": "Entrepreneur Support & Portfolio Manager, The Anzisha Prize",
@@ -1905,7 +2435,7 @@
 "text": "Entrepreneur Support & Portfolio Manager, The Anzisha Prize (January 2020 - October 2021, Johannesburg, South Africa). Supported young African entrepreneurs with strategic guidance and business development. Designed financial models for 20+ young entrepreneurs Increased business investment readiness by 40% through strategic support Developed 3-year capacity-building program improving outcomes by 30% Reviewed over 500 business plans for program selection"
 },
 {
-"id": "faq-146",
+"id": "faq-181",
 "type": "faq",
 "lang": "en",
 "title": "What services do you offer?",
@@ -1919,7 +2449,7 @@
 "text": "Patrice offers four kinds of work: systems analysis and development (turning business needs into data systems and tools), data pipelines and data modelling (clean, documented SQL models, including on Microsoft Fabric), Power BI dashboards (from raw sources to a published, documented report), and survey and impact analysis (sampling, R and Stata analysis, plain-language reporting). Work can be delivered in English or French."
 },
 {
-"id": "faq-147",
+"id": "faq-182",
 "type": "faq",
 "lang": "fr",
 "title": "Quels services offrez-vous ?",
@@ -1932,7 +2462,7 @@
 "text": "Patrice propose quatre types de mandats : l'analyse et le développement de systèmes (traduire des besoins d'affaires en systèmes et outils de données), les flux et modèles de données (modèles SQL propres et documentés, y compris sur Microsoft Fabric), les tableaux de bord Power BI (des données brutes jusqu'au rapport publié et documenté), et l'analyse d'enquêtes et d'impact (échantillonnage, analyse en R et Stata, rapports clairs). Le travail peut être livré en français ou en anglais."
 },
 {
-"id": "faq-148",
+"id": "faq-183",
 "type": "faq",
 "lang": "en",
 "title": "How can I contact Patrice?",
@@ -1947,7 +2477,7 @@
 "text": "Use the contact form on the Contact page or email patricemirindi@gmail.com. You can also connect on LinkedIn (linkedin.com/in/patricemirindi). Describe what you are trying to decide and Patrice will get back to you."
 },
 {
-"id": "faq-149",
+"id": "faq-184",
 "type": "faq",
 "lang": "fr",
 "title": "Comment joindre Patrice ?",
@@ -1961,7 +2491,7 @@
 "text": "Utilisez le formulaire de la page Contact ou écrivez à patricemirindi@gmail.com. Vous pouvez aussi le contacter sur LinkedIn (linkedin.com/in/patricemirindi). Décrivez votre besoin et Patrice vous répondra."
 },
 {
-"id": "faq-150",
+"id": "faq-185",
 "type": "faq",
 "lang": "en",
 "title": "Where is Patrice based and which languages does he work in?",
@@ -1977,7 +2507,7 @@
 "text": "Patrice is based in Ottawa, Canada. He works in English and French, and also speaks Swahili and Lingala."
 },
 {
-"id": "faq-151",
+"id": "faq-186",
 "type": "faq",
 "lang": "fr",
 "title": "Où est basé Patrice et dans quelles langues travaille-t-il ?",
@@ -1993,7 +2523,7 @@
 "text": "Patrice est basé à Ottawa, au Canada. Il travaille en français et en anglais, et parle aussi le swahili et le lingala."
 },
 {
-"id": "faq-152",
+"id": "faq-187",
 "type": "faq",
 "lang": "en",
 "title": "What is Patrice's current role?",
@@ -2012,7 +2542,7 @@
 "text": "Patrice currently works as a Data Systems Analyst in Ottawa (he doesn't list his employer publicly). The role combines data engineering, analytics and applied data science on enterprise platforms — Microsoft Fabric, Azure Synapse and Power BI: pipelines and integrations across enterprise systems (ERP, PLM, MES), Direct Lake semantic models, dashboards for Finance, Operations, Commercial, HR, Legal and IT stakeholders, and forecasting and ML work. Before that he was a Senior Data Analyst and Consultant at the Financial Resilience Institute (2024–2026)."
 },
 {
-"id": "faq-153",
+"id": "faq-188",
 "type": "faq",
 "lang": "fr",
 "title": "Quel est le poste actuel de Patrice ?",
@@ -2026,7 +2556,7 @@
 "text": "Patrice est actuellement analyste des systèmes de données à Ottawa (il ne nomme pas son employeur publiquement). Le poste combine ingénierie des données, analytique et science des données appliquée sur des plateformes d'entreprise — Microsoft Fabric, Azure Synapse et Power BI : flux et intégrations entre systèmes d'entreprise (ERP, PLM, MES), modèles sémantiques Direct Lake, tableaux de bord pour les Finances, les Opérations, le Commercial, les RH, le Juridique et les TI, et des travaux de prévision et d'apprentissage automatique. Auparavant, il a été analyste de données principal et consultant au Financial Resilience Institute (2024–2026)."
 },
 {
-"id": "faq-154",
+"id": "faq-189",
 "type": "faq",
 "lang": "en",
 "title": "Does Patrice work with Microsoft Fabric?",
@@ -2044,7 +2574,7 @@
 "text": "Yes. Patrice works with Microsoft Fabric day to day: lakehouses and warehouses, data pipelines, SQL and Spark SQL models, and Power BI semantic models on top. He also writes about Fabric and Power BI in his Insights series."
 },
 {
-"id": "faq-155",
+"id": "faq-190",
 "type": "faq",
 "lang": "fr",
 "title": "Patrice travaille-t-il avec Microsoft Fabric ?",
@@ -2061,7 +2591,7 @@
 "text": "Oui. Patrice utilise Microsoft Fabric au quotidien : lakehouses et entrepôts, pipelines de données, modèles SQL et Spark SQL, et modèles sémantiques Power BI. Il écrit aussi sur Fabric et Power BI dans sa série d'analyses."
 },
 {
-"id": "faq-156",
+"id": "faq-191",
 "type": "faq",
 "lang": "en",
 "title": "What is Patrice's education and background?",
@@ -2076,7 +2606,7 @@
 "text": "Patrice is originally from the Democratic Republic of Congo and holds an MSc in Agricultural Economics from the University of Nairobi. His career spans agricultural value chains and business development across Africa, financial resilience research in Canada, and data systems work."
 },
 {
-"id": "faq-157",
+"id": "faq-192",
 "type": "faq",
 "lang": "fr",
 "title": "Quelle est la formation de Patrice ?",
@@ -2090,7 +2620,7 @@
 "text": "Originaire de la République démocratique du Congo, Patrice détient une maîtrise en économie agricole de l'Université de Nairobi. Son parcours couvre les chaînes de valeur agricoles en Afrique, la recherche sur la résilience financière au Canada et les systèmes de données."
 },
 {
-"id": "faq-158",
+"id": "faq-193",
 "type": "faq",
 "lang": "en",
 "title": "Which countries has Patrice worked in?",
@@ -2104,7 +2634,7 @@
 "text": "Patrice's projects include work in Burkina Faso, Benin, Côte d'Ivoire, Ghana, Nigeria, Burundi, the Democratic Republic of Congo and Canada. The Projects page has a map and details for each."
 },
 {
-"id": "faq-159",
+"id": "faq-194",
 "type": "faq",
 "lang": "en",
 "title": "Which tools and languages does Patrice use?",
@@ -2122,7 +2652,7 @@
 "text": "Patrice works mainly with R, Python, Stata, SQL, Power BI and advanced Excel, plus data modelling and dashboard design. The Skills page lists them in detail."
 },
 {
-"id": "faq-160",
+"id": "faq-195",
 "type": "faq",
 "lang": "en",
 "title": "Can you help me fix my code?",
@@ -2140,7 +2670,7 @@
 "text": "I can share tips and ready-to-use code from Patrice's Code tips articles (SQL, Power BI, Python and more) — try asking about a specific task, such as removing duplicates in SQL. I can't debug your own code yet; for that, describe the problem through the contact form."
 },
 {
-"id": "faq-161",
+"id": "faq-196",
 "type": "faq",
 "lang": "fr",
 "title": "Pouvez-vous m'aider à corriger mon code ?",
@@ -2154,7 +2684,7 @@
 "text": "Je peux partager des astuces et du code prêt à l'emploi tirés des articles Astuces de code de Patrice (SQL, Power BI, Python, etc.) — essayez une question précise, par exemple dédoublonner en SQL. Je ne peux pas encore déboguer votre propre code ; pour cela, décrivez le problème dans le formulaire de contact."
 },
 {
-"id": "faq-162",
+"id": "faq-197",
 "type": "faq",
 "lang": "en",
 "title": "What is the development dashboard?",
@@ -2168,7 +2698,7 @@
 "text": "The Dashboard page lets you compare development indicators across countries and over time, using World Bank data, and export the results."
 },
 {
-"id": "faq-163",
+"id": "faq-198",
 "type": "faq",
 "lang": "en",
 "title": "Who is Patrice Mirindi?",
@@ -2186,7 +2716,7 @@
 "text": "Patrice Mirindi is a bilingual (EN/FR) data systems analyst, developer and development economist based in Ottawa, Canada. He builds data pipelines, dashboards and impact analyses for public-sector, non-profit and development teams, and consults through this site. Ask the assistant about his background, experience, skills, projects, services or education."
 },
 {
-"id": "faq-164",
+"id": "faq-199",
 "type": "faq",
 "lang": "fr",
 "title": "Qui est Patrice Mirindi ?",
@@ -2203,7 +2733,7 @@
 "text": "Patrice Mirindi est un analyste des systèmes de données, développeur et économiste du développement bilingue (FR/EN) basé à Ottawa, au Canada. Il construit des flux de données, des tableaux de bord et des analyses d'impact pour le secteur public, les organismes sans but lucratif et le développement international, et offre ses services de consultation via ce site. Demandez à l'assistant son parcours, son expérience, ses compétences, ses projets, ses services ou sa formation."
 },
 {
-"id": "faq-165",
+"id": "faq-200",
 "type": "faq",
 "lang": "en",
 "title": "How can I work with Patrice?",
@@ -2219,7 +2749,7 @@
 "text": "You can work with Patrice as a consultant — dashboards, data pipelines and impact analysis for public-sector, non-profit and development teams. Start with the contact form: a first 30-minute consultation is free and he replies within 24 hours. Pricing depends on the project; the form asks for your budget range (from under $5k to $50k+)."
 },
 {
-"id": "faq-166",
+"id": "faq-201",
 "type": "faq",
 "lang": "fr",
 "title": "Comment travailler avec Patrice ?",
@@ -2234,7 +2764,7 @@
 "text": "Vous pouvez travailler avec Patrice comme consultant — tableaux de bord, flux de données et analyses d'impact pour le secteur public, les organismes sans but lucratif et le développement international. Commencez par le formulaire de contact : une première consultation de 30 minutes est gratuite et il répond dans les 24 heures. Les tarifs dépendent du projet ; le formulaire demande votre fourchette de budget (de moins de 5 000 $ à 50 000 $ et plus)."
 },
 {
-"id": "faq-167",
+"id": "faq-202",
 "type": "faq",
 "lang": "en",
 "title": "What do clients say about Patrice?",
@@ -2249,7 +2779,7 @@
 "text": "Tamara Flink (Programme Manager, CBI) praised Patrice's data collection, analysis and presentation support to her programme team. The site also carries testimonials from Kerry Kyd, Melanie van der Baaren-Haga (CBI), Nikki Naiker (Economic Sense) and Rexford Akrong (University of Nairobi) — see the home page."
 },
 {
-"id": "faq-168",
+"id": "faq-203",
 "type": "faq",
 "lang": "fr",
 "title": "Que disent les clients de Patrice ?",
@@ -2263,7 +2793,7 @@
 "text": "Tamara Flink (responsable de programme, CBI) a salué le soutien de Patrice en collecte, analyse et présentation de données pour son équipe de programme. Le site présente aussi les témoignages de Kerry Kyd, Melanie van der Baaren-Haga (CBI), Nikki Naiker (Economic Sense) et Rexford Akrong (Université de Nairobi) — voir la page d'accueil."
 },
 {
-"id": "faq-169",
+"id": "faq-204",
 "type": "faq",
 "lang": "en",
 "title": "How much does it cost to hire Patrice?",
@@ -2280,7 +2810,7 @@
 "text": "Pricing depends on the project. The contact form asks for your budget range — from under $5k to $50k+ — and a first 30-minute consultation is free. Patrice replies within 24 hours with next steps."
 },
 {
-"id": "faq-170",
+"id": "faq-205",
 "type": "faq",
 "lang": "fr",
 "title": "Quels sont les tarifs de Patrice ?",
@@ -2296,7 +2826,7 @@
 "text": "Les tarifs dépendent du projet. Le formulaire de contact demande votre fourchette de budget — de moins de 5 000 $ à 50 000 $ et plus — et une première consultation de 30 minutes est gratuite. Patrice répond dans les 24 heures avec les prochaines étapes."
 },
 {
-"id": "faq-171",
+"id": "faq-206",
 "type": "faq",
 "lang": "en",
 "title": "When should I use a Lakehouse vs a Warehouse in Microsoft Fabric?",
@@ -2313,7 +2843,7 @@
 "text": "Choose by how your data arrives and how your team works. A Lakehouse stores Delta Lake tables in OneLake and pairs Spark notebooks with a read-oriented SQL analytics endpoint: pick it for data engineering, semi-structured files (JSON, CSV, Parquet) and medallion architectures (bronze, silver, gold) where transformations happen in notebooks. A Warehouse is a full T-SQL engine over structured relational tables, with DML, stored procedures and multi-table transactions: pick it when a SQL-centric BI team wants familiar relational modelling and tight control. They combine well: land and transform in a Lakehouse, publish curated tables to a Warehouse for serving, and query across both in the same workspace. Patrice designs and builds Lakehouse and Warehouse setups like these for consulting clients."
 },
 {
-"id": "faq-172",
+"id": "faq-207",
 "type": "faq",
 "lang": "fr",
 "title": "Quand utiliser un Lakehouse ou un Warehouse dans Microsoft Fabric ?",
@@ -2330,7 +2860,7 @@
 "text": "Choisissez selon la forme de vos données et la façon de travailler de votre équipe. Un Lakehouse stocke des tables Delta Lake dans OneLake et combine les notebooks Spark avec un point de terminaison SQL en lecture : idéal pour l'ingénierie de données, les fichiers semi-structurés (JSON, CSV, Parquet) et les architectures médaillon (bronze, argent, or) où les transformations se font dans des notebooks. Un Warehouse est un moteur T-SQL complet sur des tables relationnelles structurées, avec DML, procédures stockées et transactions multi-tables : idéal pour une équipe BI centrée sur SQL qui veut une modélisation relationnelle familière et un contrôle strict. Les deux se combinent bien : déposez et transformez dans un Lakehouse, publiez les tables soignées dans un Warehouse pour la diffusion, et interrogez les deux dans le même espace de travail. Patrice conçoit et met en place ce type d'architecture Lakehouse et Warehouse pour ses clients en consultation."
 },
 {
-"id": "faq-173",
+"id": "faq-208",
 "type": "faq",
 "lang": "en",
 "title": "What is Direct Lake in Power BI and Microsoft Fabric?",
@@ -2346,7 +2876,7 @@
 "text": "Direct Lake is a semantic model mode that reads Delta tables straight from OneLake. Instead of importing on a schedule or pushing every query back to a source system (DirectQuery), it pages table data into memory on demand, so reports feel near-Import fast while the data stays as fresh as the underlying Delta tables: no refresh window to wait for. It requires Fabric capacity, and if a query exceeds Direct Lake guardrails or uses an unsupported feature, the model can fall back to DirectQuery when fallback is enabled. Use Direct Lake when your curated data already lives in Fabric, in a Lakehouse or a Warehouse, and you want Import-like speed without scheduled refreshes. Patrice builds Direct Lake semantic models as part of his Power BI and Fabric consulting."
 },
 {
-"id": "faq-174",
+"id": "faq-209",
 "type": "faq",
 "lang": "fr",
 "title": "Qu'est-ce que Direct Lake dans Power BI et Microsoft Fabric ?",
@@ -2362,7 +2892,7 @@
 "text": "Direct Lake est un mode de modèle sémantique qui lit les tables Delta directement depuis OneLake. Au lieu d'importer selon un horaire ou de renvoyer chaque requête vers un système source (DirectQuery), il charge les données des tables en mémoire à la demande : les rapports ont une rapidité proche du mode Import, tandis que les données restent aussi fraîches que les tables Delta sous-jacentes, sans fenêtre d'actualisation à attendre. Il faut une capacité Fabric, et si une requête dépasse les limites de Direct Lake ou utilise une fonction non prise en charge, le modèle peut basculer vers DirectQuery lorsque le repli est activé. Utilisez Direct Lake lorsque vos données soignées sont déjà dans Fabric, dans un Lakehouse ou un Warehouse, et que vous voulez une vitesse proche de l'Import sans actualisations planifiées. Patrice crée des modèles sémantiques Direct Lake dans le cadre de ses mandats Power BI et Fabric."
 },
 {
-"id": "faq-175",
+"id": "faq-210",
 "type": "faq",
 "lang": "en",
 "title": "What is the difference between Dataflows Gen2 and Pipelines in Microsoft Fabric?",
@@ -2378,7 +2908,7 @@
 "text": "They do different jobs. Dataflows Gen2 are the transformation tool: Power Query in the browser to clean and shape data, with data destinations that write the result into a Lakehouse, a Warehouse or other Fabric stores. Pipelines are the orchestration tool: they schedule and sequence activities, copying data from external sources, then running notebooks, dataflows or stored procedures in order, with retries and alerts. A common pattern is a pipeline that copies raw files into a Lakehouse, triggers a Dataflow Gen2 or a notebook to transform them, and repeats on a schedule. Patrice sets up these ingestion and orchestration patterns for clients moving their reporting onto Fabric."
 },
 {
-"id": "faq-176",
+"id": "faq-211",
 "type": "faq",
 "lang": "fr",
 "title": "Quelle est la différence entre Dataflows Gen2 et les Pipelines dans Microsoft Fabric ?",
@@ -2394,7 +2924,7 @@
 "text": "Ils jouent des rôles différents. Dataflows Gen2 est l'outil de transformation : Power Query dans le navigateur pour nettoyer et structurer les données, avec des destinations qui écrivent le résultat dans un Lakehouse, un Warehouse ou d'autres magasins Fabric. Les Pipelines sont l'outil d'orchestration : ils planifient et enchaînent les activités, copient des données depuis des sources externes, puis exécutent notebooks, dataflows ou procédures stockées dans l'ordre, avec reprises et alertes. Un schéma courant : un pipeline copie les fichiers bruts dans un Lakehouse, déclenche un Dataflow Gen2 ou un notebook pour les transformer, et répète le tout selon un horaire. Patrice met en place ces mécanismes d'ingestion et d'orchestration pour les clients qui déplacent leurs rapports vers Fabric."
 },
 {
-"id": "faq-177",
+"id": "faq-212",
 "type": "faq",
 "lang": "en",
 "title": "How do I create a DAX measure in Power BI, and how is a measure different from a calculated column?",
@@ -2410,7 +2940,7 @@
 "text": "A measure is a DAX formula evaluated at query time, in the filter context of whatever visual uses it — it stores nothing in the model. Create one from Modeling → New measure (or right-click a table → New measure) and write an aggregation, for example Total Sales = SUM(Sales[Amount]). Measures build on each other: Sales LY = CALCULATE([Total Sales], SAMEPERIODLASTYEAR(Dates[Date])) reuses the first measure under a modified filter, which is what CALCULATE does — it is the single most important DAX function. A calculated column is different: it is computed row by row at refresh and stored in the model, so it uses memory, but it can sit on rows, columns and slicers. Rule of thumb: numbers that must react to filters (totals, ratios, time comparisons) belong in measures; row-level attributes you slice by belong in calculated columns — or better, upstream in Power Query, which keeps the model lean. Patrice builds Power BI semantic models and DAX measure libraries for consulting clients, including time-intelligence and KPI patterns like these."
 },
 {
-"id": "faq-178",
+"id": "faq-213",
 "type": "faq",
 "lang": "fr",
 "title": "Comment créer une mesure DAX dans Power BI, et en quoi une mesure diffère-t-elle d'une colonne calculée ?",
@@ -2426,7 +2956,7 @@
 "text": "Une mesure est une formule DAX évaluée au moment de la requête, dans le contexte de filtre du visuel qui l'utilise — elle ne stocke rien dans le modèle. Créez-la via Modélisation → Nouvelle mesure (ou clic droit sur une table → Nouvelle mesure) et écrivez une agrégation, par exemple Ventes totales = SUM(Ventes[Montant]). Les mesures s'appuient les unes sur les autres : Ventes année précédente = CALCULATE([Ventes totales], SAMEPERIODLASTYEAR(Dates[Date])) réutilise la première mesure sous un filtre modifié — c'est le rôle de CALCULATE, la fonction DAX la plus importante. Une colonne calculée est différente : elle est calculée ligne par ligne à l'actualisation et stockée dans le modèle, donc elle consomme de la mémoire, mais elle peut servir dans les lignes, les colonnes et les segments. Règle pratique : les chiffres qui doivent réagir aux filtres (totaux, ratios, comparaisons dans le temps) vont dans des mesures ; les attributs au niveau ligne qui servent à segmenter vont dans des colonnes calculées — ou mieux, en amont dans Power Query, ce qui garde le modèle léger. Patrice construit des modèles sémantiques Power BI et des bibliothèques de mesures DAX pour ses clients en consultation, y compris les motifs d'intelligence temporelle et d'indicateurs de ce type."
 },
 {
-"id": "faq-179",
+"id": "faq-214",
 "type": "faq",
 "lang": "en",
 "title": "How do I set up row-level security in Power BI so each manager only sees their own region?",
@@ -2442,7 +2972,7 @@
 "text": "In Power BI Desktop, go to Modeling → Manage roles, create a role such as Regional managers, and give it a DAX filter on the region or dimension table, for example [Region] = \"East\". Test it before publishing with Modeling → View as, then publish and assign people to the role in the Power BI service, under the semantic model's Security settings. When there are many managers, static roles do not scale — use dynamic row-level security instead: keep a small users table (email, region), filter it with [Email] = USERPRINCIPALNAME(), and let the relationships carry that filter through to the fact tables, so one role serves everyone based on who is signed in. Three cautions: row-level security filters data but is not a sharing permission — viewers still need access to the report; avoid bidirectional relationships just to make security work, fix the model instead; and test with real accounts as well as View as, because the two can disagree. Patrice sets up static and dynamic row-level security in Power BI models for consulting clients, so teams see exactly the data they should."
 },
 {
-"id": "faq-180",
+"id": "faq-215",
 "type": "faq",
 "lang": "fr",
 "title": "Comment configurer la sécurité au niveau des lignes dans Power BI pour que chaque gestionnaire ne voie que sa région ?",
@@ -2458,7 +2988,7 @@
 "text": "Dans Power BI Desktop, allez à Modélisation → Gérer les rôles, créez un rôle comme Gestionnaires régionaux et donnez-lui un filtre DAX sur la table de région ou de dimension, par exemple [Région] = \"Est\". Testez-le avant de publier avec Modélisation → Afficher en tant que, puis publiez et affectez les personnes au rôle dans le service Power BI, dans les paramètres de sécurité du modèle sémantique. Quand il y a beaucoup de gestionnaires, les rôles statiques ne suffisent plus — utilisez plutôt la sécurité dynamique au niveau des lignes : gardez une petite table d'utilisateurs (courriel, région), filtrez-la avec [Courriel] = USERPRINCIPALNAME(), et laissez les relations propager ce filtre jusqu'aux tables de faits, de sorte qu'un seul rôle serve tout le monde selon l'identité de connexion. Trois précautions : la sécurité au niveau des lignes filtre les données mais n'est pas un droit de partage — les lecteurs doivent quand même avoir accès au rapport ; évitez les relations bidirectionnelles juste pour faire fonctionner la sécurité, corrigez plutôt le modèle ; et testez avec de vrais comptes en plus d'Afficher en tant que, car les deux peuvent différer. Patrice configure la sécurité au niveau des lignes, statique et dynamique, dans les modèles Power BI de ses clients en consultation, pour que chaque équipe voie exactement les données qui la concernent."
 },
 {
-"id": "faq-181",
+"id": "faq-216",
 "type": "faq",
 "lang": "en",
 "title": "Why should I model my Power BI data as a star schema?",
@@ -2474,7 +3004,7 @@
 "text": "A star schema puts one central fact table — the measurable events, such as sales, visits or payments — in the middle, surrounded by dimension tables (date, product, region, client) whose filters flow one way, from dimension to fact. It pays off in three ways. First, DAX gets simpler and faster: measures aggregate the fact while dimensions slice it, and the engine is built for exactly this shape. Second, a proper date dimension unlocks time intelligence — year-to-date, same period last year — which quietly fails on a single flat table. Third, it avoids the many-to-many and bidirectional workarounds that make filters ambiguous and totals subtly wrong. In practice: split a wide extract in Power Query into facts and dimensions, build relationships dimension → fact with single-direction filtering, mark the date table as the date table, and hide the fact table's key columns from report view. Patrice remodels flat Power BI datasets into star schemas for consulting clients — it is usually the single biggest fix for slow reports and totals nobody trusts."
 },
 {
-"id": "faq-182",
+"id": "faq-217",
 "type": "faq",
 "lang": "fr",
 "title": "Pourquoi modéliser mes données Power BI en schéma en étoile ?",
@@ -2490,7 +3020,7 @@
 "text": "Un schéma en étoile place une table de faits centrale — les événements mesurables, comme les ventes, les visites ou les paiements — au milieu, entourée de tables de dimensions (date, produit, région, client) dont les filtres circulent dans un seul sens, de la dimension vers les faits. Il rapporte de trois façons. D'abord, le DAX devient plus simple et plus rapide : les mesures agrègent les faits pendant que les dimensions les segmentent, et le moteur est conçu exactement pour cette forme. Ensuite, une vraie table de dates débloque l'intelligence temporelle — cumul annuel, même période l'an dernier — qui échoue silencieusement sur une seule table plate. Enfin, il évite les contournements en relations plusieurs-à-plusieurs et bidirectionnelles qui rendent les filtres ambigus et les totaux subtilement faux. En pratique : divisez un extrait large dans Power Query en faits et dimensions, créez les relations dimension → faits avec un filtrage à sens unique, marquez la table de dates comme table de dates, et masquez les colonnes de clés de la table de faits dans la vue rapport. Patrice remodèle des jeux de données Power BI plats en schémas en étoile pour ses clients en consultation — c'est souvent la correction la plus rentable pour des rapports lents et des totaux auxquels personne ne fait confiance."
 },
 {
-"id": "faq-183",
+"id": "faq-218",
 "type": "faq",
 "lang": "en",
 "title": "Does Patrice work with Microsoft Dynamics 365?",
@@ -2506,7 +3036,7 @@
 "text": "Yes. Microsoft Dynamics 365 Finance & Operations is part of Patrice's day-to-day data work: he works with D365 F&O data pipelines and integrations, including a production Azure Synapse Link implementation that moves ERP data into analytics platforms for reporting. As a consultant he supports organisations with the data side of Dynamics 365: getting F&O data out reliably, modelling it in Microsoft Fabric or Azure Synapse, and building Power BI semantic models and reports on top, so finance and operations teams can trust the numbers they see. If your team runs Dynamics 365 and struggles with reporting from it, that is exactly the kind of problem he helps with."
 },
 {
-"id": "faq-184",
+"id": "faq-219",
 "type": "faq",
 "lang": "fr",
 "title": "Patrice travaille-t-il avec Microsoft Dynamics 365 ?",
@@ -2522,7 +3052,7 @@
 "text": "Oui. Microsoft Dynamics 365 Finance & Operations fait partie du travail quotidien de Patrice sur les données : il travaille avec les pipelines et intégrations de données D365 F&O, y compris une implémentation Azure Synapse Link en production qui amène les données de l'ERP vers des plateformes analytiques pour la production de rapports. Comme consultant, il accompagne les organisations sur le volet données de Dynamics 365 : extraire les données F&O de façon fiable, les modéliser dans Microsoft Fabric ou Azure Synapse, et construire des modèles sémantiques et des rapports Power BI par-dessus, pour que les équipes finances et opérations puissent faire confiance aux chiffres qu'elles voient. Si votre équipe utilise Dynamics 365 et peine à en tirer des rapports, c'est exactement le genre de problème qu'il aide à régler."
 },
 {
-"id": "faq-185",
+"id": "faq-220",
 "type": "faq",
 "lang": "en",
 "title": "How do I get Dynamics 365 F&O data into Microsoft Fabric or Power BI for reporting?",
@@ -2539,7 +3069,7 @@
 "text": "The pattern built for this is Azure Synapse Link. Enable Synapse Link for your Dynamics 365 F&O environment and choose the finance and operations tables you need; Synapse Link then keeps those tables flowing, in near real time and in Delta/Parquet form, into a data lake, creating them automatically and applying incremental updates, inserts and deletes. From there, land the tables in a Microsoft Fabric Lakehouse (or query them in Azure Synapse), clean and model them into proper fact and dimension tables, and publish a Power BI semantic model on top — reports then read governed, modelled data instead of hitting the ERP directly, which keeps D365 fast and reporting flexible. Watch three things: only replicate the tables reporting actually needs, agree the KPI definitions with finance before building measures, and plan security, because ERP data is sensitive — row-level security in the semantic model usually mirrors who may see what in D365. Patrice designs and builds exactly these D365-to-Fabric/Power BI pipelines for consulting clients."
 },
 {
-"id": "faq-186",
+"id": "faq-221",
 "type": "faq",
 "lang": "fr",
 "title": "Comment amener les données Dynamics 365 F&O dans Microsoft Fabric ou Power BI pour les rapports ?",
@@ -2556,7 +3086,7 @@
 "text": "Le motif conçu pour cela est Azure Synapse Link. Activez Synapse Link pour votre environnement Dynamics 365 F&O et choisissez les tables finances et opérations dont vous avez besoin ; Synapse Link fait ensuite circuler ces tables, en quasi temps réel et en format Delta/Parquet, vers un lac de données, en les créant automatiquement et en appliquant les mises à jour incrémentales, insertions et suppressions. De là, déposez les tables dans un Lakehouse Microsoft Fabric (ou interrogez-les dans Azure Synapse), nettoyez-les et modélisez-les en tables de faits et de dimensions propres, puis publiez un modèle sémantique Power BI par-dessus — les rapports lisent alors des données gouvernées et modélisées au lieu d'interroger l'ERP directement, ce qui garde D365 rapide et les rapports flexibles. Surveillez trois choses : ne répliquez que les tables dont les rapports ont vraiment besoin, convenez des définitions d'indicateurs avec les finances avant de construire les mesures, et planifiez la sécurité, car les données d'ERP sont sensibles — la sécurité au niveau des lignes dans le modèle sémantique reflète habituellement qui peut voir quoi dans D365. Patrice conçoit et construit exactement ces pipelines D365 vers Fabric et Power BI pour ses clients en consultation."
 },
 {
-"id": "faq-187",
+"id": "faq-222",
 "type": "faq",
 "lang": "en",
 "title": "What is a semantic model in Power BI and Microsoft Fabric, and why does it matter?",
@@ -2572,7 +3102,7 @@
 "text": "A semantic model (what Power BI used to call a dataset) is the governed layer between your data and your reports. It holds the tables and their relationships, the DAX measures that define your KPIs, hierarchies, formats and row-level security. It matters because it is where consistency is won or lost: build one good semantic model over your warehouse or lakehouse and every report on top of it shows the same revenue, the same margin, the same definitions — instead of each report author re-inventing the logic and producing different numbers. In Microsoft Fabric, semantic models sit directly on Lakehouse and Warehouse tables, and the storage mode decides how they read data: Import copies data in for maximum speed, DirectQuery pushes queries back to the source, and Direct Lake reads Delta tables straight from OneLake for near-import speed with always-current data. Treat the semantic model as a product: model it as a star schema, name measures clearly, and certify the models everyone should reuse. Patrice designs and builds semantic models like these for consulting clients — it is the core of his Power BI and Fabric work."
 },
 {
-"id": "faq-188",
+"id": "faq-223",
 "type": "faq",
 "lang": "fr",
 "title": "Qu'est-ce qu'un modèle sémantique dans Power BI et Microsoft Fabric, et pourquoi est-ce important ?",
@@ -2588,7 +3118,7 @@
 "text": "Un modèle sémantique (ce que Power BI appelait auparavant un jeu de données) est la couche gouvernée entre vos données et vos rapports. Il contient les tables et leurs relations, les mesures DAX qui définissent vos indicateurs, les hiérarchies, les formats et la sécurité au niveau des lignes. Il compte parce que c'est là que la cohérence se gagne ou se perd : construisez un bon modèle sémantique sur votre entrepôt ou votre lakehouse et chaque rapport par-dessus affichera le même revenu, la même marge, les mêmes définitions — au lieu que chaque auteur de rapport réinvente la logique et produise des chiffres différents. Dans Microsoft Fabric, les modèles sémantiques s'appuient directement sur les tables des Lakehouses et des Warehouses, et le mode de stockage décide comment ils lisent les données : Import copie les données pour une vitesse maximale, DirectQuery renvoie les requêtes à la source, et Direct Lake lit les tables Delta directement dans OneLake pour une vitesse proche de l'import avec des données toujours à jour. Traitez le modèle sémantique comme un produit : modélisez-le en schéma en étoile, nommez les mesures clairement, et certifiez les modèles que tout le monde devrait réutiliser. Patrice conçoit et construit des modèles sémantiques de ce type pour ses clients en consultation — c'est le cœur de son travail Power BI et Fabric."
 },
 {
-"id": "faq-189",
+"id": "faq-224",
 "type": "faq",
 "lang": "en",
 "title": "How do I bring data into Microsoft Fabric?",
@@ -2605,7 +3135,7 @@
 "text": "Microsoft Fabric gives you four main routes in, and the right one depends on the source and how fresh the data must be. Shortcuts point at data where it already lives — Azure Data Lake, Amazon S3, Google Cloud Storage or Dataverse — and make it appear in OneLake without copying anything. Mirroring keeps a database continuously replicated into OneLake for you (for example Azure SQL Database or Cosmos DB), so analytics always sees current data with no pipeline to maintain. Pipelines are the classic copy tool: scheduled or triggered copy activities from 100+ connectors into a Lakehouse or Warehouse, with orchestration around them. Dataflows Gen2 bring the Power Query experience: connect, clean and shape data with a familiar interface and land it in Fabric destinations. In practice most setups combine them: shortcuts or mirroring for data that already lives in the cloud, pipelines for scheduled extracts from business systems like Dynamics 365, and Dataflows Gen2 for smaller sources a business team manages itself. Patrice builds Fabric ingestion setups like these for consulting clients, usually landing data in a Lakehouse bronze layer before modelling it for reporting."
 },
 {
-"id": "faq-190",
+"id": "faq-225",
 "type": "faq",
 "lang": "fr",
 "title": "Comment amener des données dans Microsoft Fabric ?",
@@ -2622,7 +3152,7 @@
 "text": "Microsoft Fabric offre quatre grandes voies d'entrée, et le bon choix dépend de la source et de la fraîcheur requise. Les raccourcis (shortcuts) pointent vers les données où elles vivent déjà — Azure Data Lake, Amazon S3, Google Cloud Storage ou Dataverse — et les font apparaître dans OneLake sans rien copier. La mise en miroir (mirroring) garde une base de données répliquée en continu dans OneLake pour vous (par exemple Azure SQL Database ou Cosmos DB), de sorte que l'analytique voit toujours des données à jour sans pipeline à maintenir. Les pipelines sont l'outil de copie classique : des activités de copie planifiées ou déclenchées depuis plus de 100 connecteurs vers un Lakehouse ou un Warehouse, avec de l'orchestration autour. Dataflows Gen2 apporte l'expérience Power Query : se connecter, nettoyer et façonner les données avec une interface familière, puis les déposer dans des destinations Fabric. En pratique, la plupart des montages les combinent : raccourcis ou miroir pour les données déjà dans le nuage, pipelines pour les extraits planifiés de systèmes d'affaires comme Dynamics 365, et Dataflows Gen2 pour les petites sources qu'une équipe d'affaires gère elle-même. Patrice construit des montages d'ingestion Fabric de ce type pour ses clients en consultation, en déposant habituellement les données dans une couche bronze de Lakehouse avant de les modéliser pour les rapports."
 },
 {
-"id": "faq-191",
+"id": "faq-226",
 "type": "faq",
 "lang": "en",
 "title": "How do I implement a slowly changing dimension Type 2 in PySpark?",
@@ -2639,7 +3169,7 @@
 "text": "SCD Type 2 keeps history by closing the old row and inserting a new version whenever a tracked attribute changes. Give the dimension these columns: a surrogate key, the business key, the tracked attributes, effective_from, effective_to (NULL while current) and is_current. The load then has three steps: (1) join the incoming batch to the current rows on the business key and compare the tracked columns — use null-safe equality (<=> in Spark SQL) so a change from a value to NULL is still caught; (2) for changed keys, close the old version by setting effective_to to the batch date minus a day (or the change timestamp) and is_current to false; (3) insert the new version with effective_from set, effective_to NULL and is_current true, plus a fresh surrogate key. Brand-new business keys are simply inserted as current rows. On Delta Lake, a single MERGE statement can do the close-and-insert in one pass; without Delta, do it as two writes — an update pass for closures, then an append for new versions. Two traps: never update a tracked attribute in place, or you silently destroy the history SCD2 exists to keep; and make the batch idempotent — re-running the same load should produce no duplicate versions, so key the merge on business key + effective_from. Patrice builds PySpark dimension loads like these — SCD1, SCD2 and large fact-table pipelines — in the data platforms he delivers for clients."
 },
 {
-"id": "faq-192",
+"id": "faq-227",
 "type": "faq",
 "lang": "fr",
 "title": "Comment implémenter une dimension à évolution lente de type 2 (SCD2) dans PySpark ?",
@@ -2656,7 +3186,7 @@
 "text": "Le SCD de type 2 conserve l'historique en fermant l'ancienne ligne et en insérant une nouvelle version chaque fois qu'un attribut suivi change. Donnez à la dimension ces colonnes : une clé de substitution, la clé métier, les attributs suivis, effective_from, effective_to (NULL tant que la ligne est courante) et is_current. Le chargement se fait ensuite en trois étapes : (1) joignez le lot entrant aux lignes courantes sur la clé métier et comparez les colonnes suivies — utilisez l'égalité tolérante aux NULL (<=> en Spark SQL) pour détecter aussi un passage d'une valeur à NULL ; (2) pour les clés modifiées, fermez l'ancienne version en fixant effective_to à la date du lot moins un jour (ou à l'horodatage du changement) et is_current à false ; (3) insérez la nouvelle version avec effective_from renseigné, effective_to à NULL et is_current à true, plus une nouvelle clé de substitution. Les nouvelles clés métier sont simplement insérées comme lignes courantes. Sur Delta Lake, une seule instruction MERGE peut fermer et insérer en un passage ; sans Delta, faites-le en deux écritures — un passage de mise à jour pour les fermetures, puis un ajout pour les nouvelles versions. Deux pièges : ne mettez jamais un attribut suivi à jour en place, sinon vous détruisez silencieusement l'historique que le SCD2 doit conserver ; et rendez le lot idempotent — relancer le même chargement ne doit produire aucune version en double, donc fondez la fusion sur clé métier + effective_from. Patrice construit des chargements de dimensions PySpark de ce type — SCD1, SCD2 et pipelines de grandes tables de faits — dans les plateformes de données qu'il livre pour ses clients."
 },
 {
-"id": "faq-193",
+"id": "faq-228",
 "type": "faq",
 "lang": "en",
 "title": "How does a difference-in-differences (DiD) design work for impact evaluation?",
@@ -2672,7 +3202,7 @@
 "text": "Difference-in-differences estimates a programme's effect by comparing the change over time in a treated group with the change over time in a comparison group: effect = (treated after − treated before) − (comparison after − comparison before). The second difference removes both fixed differences between the groups and shocks that hit both groups equally, which is why DiD needs data from before and after the intervention for both groups. The identifying assumption is parallel trends: without the programme, both groups would have moved in parallel. You cannot prove it, but you can support it — plot or test the pre-intervention trends when several pre-periods exist, keep the groups' composition stable, and watch for other policies or shocks that hit only one group at the same time. In a regression it is the interaction term: outcome ~ treated + post + treated×post (with standard errors clustered at the level the treatment was assigned, usually the village, school or facility). Report the pre-trend check alongside the estimate; a DiD number without it is hard to defend. Patrice designs and runs DiD and other quasi-experimental evaluations — survey design, estimation in R and Stata, and reporting — for development programmes."
 },
 {
-"id": "faq-194",
+"id": "faq-229",
 "type": "faq",
 "lang": "fr",
 "title": "Comment fonctionne la méthode des doubles différences (DiD) pour l'évaluation d'impact ?",
@@ -2689,7 +3219,7 @@
 "text": "La méthode des doubles différences estime l'effet d'un programme en comparant l'évolution dans le temps d'un groupe traité à celle d'un groupe témoin : effet = (traité après − traité avant) − (témoin après − témoin avant). La seconde différence élimine à la fois les écarts fixes entre les groupes et les chocs qui touchent les deux groupes de la même façon ; c'est pourquoi la DiD exige des données avant et après l'intervention pour les deux groupes. L'hypothèse clé est celle des tendances parallèles : sans le programme, les deux groupes auraient évolué en parallèle. On ne peut pas la prouver, mais on peut l'étayer — tracer ou tester les tendances d'avant l'intervention quand plusieurs périodes préalables existent, garder la composition des groupes stable, et surveiller les autres politiques ou chocs qui ne toucheraient qu'un seul groupe au même moment. En régression, c'est le terme d'interaction : résultat ~ traité + après + traité×après (avec des erreurs-types regroupées au niveau où le traitement a été assigné, généralement le village, l'école ou l'établissement). Présentez la vérification des tendances préalables à côté de l'estimation ; un chiffre DiD sans elle est difficile à défendre. Patrice conçoit et mène des évaluations DiD et autres évaluations quasi expérimentales — conception d'enquêtes, estimation sous R et Stata, et rapports — pour des programmes de développement."
 },
 {
-"id": "faq-195",
+"id": "faq-230",
 "type": "faq",
 "lang": "en",
 "title": "What are the capital cities of West Africa?",
@@ -2704,7 +3234,7 @@
 "text": "The West African countries on Patrice's development dashboard and their capitals: Burkina Faso: Ouagadougou. Benin: Porto-Novo (the seat of government is Cotonou). Côte d'Ivoire: Yamoussoukro (the economic hub is Abidjan). Ghana: Accra. Nigeria: Abuja. Senegal: Dakar. Mali: Bamako. Niger: Niamey. Togo: Lomé. Most of these countries are members of ECOWAS, the Economic Community of West African States, and French is an official language in most of them, with English in Ghana and Nigeria."
 },
 {
-"id": "faq-196",
+"id": "faq-231",
 "type": "faq",
 "lang": "fr",
 "title": "Quelles sont les capitales des pays d'Afrique de l'Ouest ?",
@@ -2719,7 +3249,7 @@
 "text": "Les pays d'Afrique de l'Ouest présents dans le tableau de bord de Patrice et leurs capitales : Burkina Faso : Ouagadougou. Bénin : Porto-Novo (le siège du gouvernement est à Cotonou). Côte d'Ivoire : Yamoussoukro (le centre économique est Abidjan). Ghana : Accra. Nigéria : Abuja. Sénégal : Dakar. Mali : Bamako. Niger : Niamey. Togo : Lomé. La plupart de ces pays sont membres de la CEDEAO, la Communauté économique des États de l'Afrique de l'Ouest, et le français est langue officielle dans la plupart d'entre eux, avec l'anglais au Ghana et au Nigéria."
 },
 {
-"id": "faq-197",
+"id": "faq-232",
 "type": "faq",
 "lang": "en",
 "title": "What are the capital cities of East and Central Africa?",
@@ -2735,7 +3265,7 @@
 "text": "The East and Central African countries on Patrice's development dashboard and their capitals: DR Congo: Kinshasa. Burundi: Gitega (the economic capital is Bujumbura). Rwanda: Kigali. Kenya: Nairobi. Uganda: Kampala. Tanzania: Dodoma (the largest city is Dar es Salaam). Ethiopia: Addis Ababa. Cameroon: Yaoundé (often counted as Central Africa). Kenya, Uganda, Tanzania, Rwanda, Burundi and DR Congo are members of the East African Community (EAC), and Swahili is widely spoken across the region alongside English and French."
 },
 {
-"id": "faq-198",
+"id": "faq-233",
 "type": "faq",
 "lang": "fr",
 "title": "Quelles sont les capitales des pays d'Afrique de l'Est et d'Afrique centrale ?",
@@ -2751,7 +3281,7 @@
 "text": "Les pays d'Afrique de l'Est et centrale présents dans le tableau de bord de Patrice et leurs capitales : RD Congo : Kinshasa. Burundi : Gitega (la capitale économique est Bujumbura). Rwanda : Kigali. Kenya : Nairobi. Ouganda : Kampala. Tanzanie : Dodoma (la plus grande ville est Dar es Salaam). Éthiopie : Addis-Abeba. Cameroun : Yaoundé (souvent classé en Afrique centrale). Le Kenya, l'Ouganda, la Tanzanie, le Rwanda, le Burundi et la RD Congo sont membres de la Communauté d'Afrique de l'Est (CAE), et le swahili est largement parlé dans la région, aux côtés de l'anglais et du français."
 },
 {
-"id": "faq-199",
+"id": "faq-234",
 "type": "faq",
 "lang": "en",
 "title": "What are the capitals of the other countries on the dashboard?",
@@ -2765,7 +3295,7 @@
 "text": "The remaining countries on Patrice's development dashboard and their capitals: South Africa: Pretoria (the legislative capital is Cape Town and the largest city Johannesburg). Morocco: Rabat. Egypt: Cairo. Canada: Ottawa, where Patrice is based. United States: Washington, D.C. France: Paris. United Kingdom: London. Germany: Berlin. Netherlands: Amsterdam (the seat of government is The Hague). India: New Delhi. Brazil: Brasília. China: Beijing. The dashboard compares these countries with African economies using World Bank indicators."
 },
 {
-"id": "faq-200",
+"id": "faq-235",
 "type": "faq",
 "lang": "fr",
 "title": "Quelles sont les capitales des autres pays du tableau de bord ?",
@@ -2779,7 +3309,7 @@
 "text": "Les autres pays présents dans le tableau de bord de Patrice et leurs capitales : Afrique du Sud : Pretoria (la capitale législative est Le Cap et la plus grande ville Johannesburg). Maroc : Rabat. Égypte : Le Caire. Canada : Ottawa, où Patrice est basé. États-Unis : Washington, D.C. France : Paris. Royaume-Uni : Londres. Allemagne : Berlin. Pays-Bas : Amsterdam (le siège du gouvernement est à La Haye). Inde : New Delhi. Brésil : Brasília. Chine : Pékin. Le tableau de bord compare ces pays aux économies africaines à l'aide des indicateurs de la Banque mondiale."
 },
 {
-"id": "faq-201",
+"id": "faq-236",
 "type": "faq",
 "lang": "en",
 "title": "What are the Sahel, ECOWAS and Sub-Saharan Africa?",
@@ -2795,7 +3325,7 @@
 "text": "Three geography terms that come up often in development work. Sub-Saharan Africa means the part of Africa south of the Sahara desert, as opposed to North Africa (Morocco, Egypt and their neighbours on the Mediterranean). The Sahel is the semi-arid band just south of the Sahara, stretching from Senegal through Mali, Burkina Faso and Niger toward Chad and Sudan; several dashboard countries are Sahelian. ECOWAS, the Economic Community of West African States, is the regional bloc of West African countries, while the East African Community (EAC) plays the same role for Kenya, Uganda, Tanzania, Rwanda, Burundi and DR Congo, and SADC covers Southern Africa, including South Africa and Tanzania."
 },
 {
-"id": "faq-202",
+"id": "faq-237",
 "type": "faq",
 "lang": "fr",
 "title": "Que sont le Sahel, la CEDEAO et l'Afrique subsaharienne ?",

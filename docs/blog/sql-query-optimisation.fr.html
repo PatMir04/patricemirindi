@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pourquoi cette requête est-elle lente ? Une liste de contrôle pratique pour optimiser son SQL | Patrice Mirindi</title>
+    <meta name="description" content="Une requête de rapport mensuel qui joint une grande table de paiements ne devrait pas prendre des minutes. Parcourez les quatre vérifications qui règlent la plupart des requêtes SQL lentes : lire le plan d&#x27;exécution réel, rendre les prédicats « sargables », indexer pour la requête réellement exécutée et corriger les statistiques périmées.">
+    <link rel="canonical" href="https://patricemirindi.com/blog/sql-query-optimisation.fr.html">
+    <link rel="alternate" hreflang="fr" href="https://patricemirindi.com/blog/sql-query-optimisation.fr.html">
+    <link rel="alternate" hreflang="en" href="https://patricemirindi.com/blog/sql-query-optimisation.html">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://patricemirindi.com/blog/sql-query-optimisation.fr.html">
+    <meta property="og:title" content="Pourquoi cette requête est-elle lente ? Une liste de contrôle pratique pour optimiser son SQL">
+    <meta property="og:description" content="Une requête de rapport mensuel qui joint une grande table de paiements ne devrait pas prendre des minutes. Parcourez les quatre vérifications qui règlent la plupart des requêtes SQL lentes : lire le plan d&#x27;exécution réel, rendre les prédicats « sargables », indexer pour la requête réellement exécutée et corriger les statistiques périmées.">
+    <meta property="og:image" content="https://patricemirindi.com/assets/img/og-card.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="/assets/css/theme.css">
+    <link rel="stylesheet" href="/assets/css/article.css">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Pourquoi cette requête est-elle lente ? Une liste de contrôle pratique pour optimiser son SQL", "datePublished": "2026-12-01", "inLanguage": "fr", "url": "https://patricemirindi.com/blog/sql-query-optimisation.fr.html", "description": "Une requête de rapport mensuel qui joint une grande table de paiements ne devrait pas prendre des minutes. Parcourez les quatre vérifications qui règlent la plupart des requêtes SQL lentes : lire le plan d'exécution réel, rendre les prédicats « sargables », indexer pour la requête réellement exécutée et corriger les statistiques périmées.", "author": {"@type": "Person", "name": "Patrice Mirindi", "url": "https://patricemirindi.com/"}}</script>
+    <script>try{var t=localStorage.getItem('pm-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+</head>
+<body class="article-page">
+    <nav class="navbar" aria-label="Main">
+        <div class="nav-container">
+            <div class="nav-logo"><a href="/">Patrice Mirindi</a></div>
+            <ul class="nav-menu">
+                <li class="nav-item"><a href="/about.html" class="nav-link">About</a></li>
+                <li class="nav-item"><a href="/work-experience.html" class="nav-link">Experience</a></li>
+                <li class="nav-item"><a href="/skills-expertise.html" class="nav-link">Skills</a></li>
+                <li class="nav-item"><a href="/key-projects.html" class="nav-link">Projects</a></li>
+                <li class="nav-item"><a href="/data-analytics.html" class="nav-link">Dashboard</a></li>
+                <li class="nav-item"><a href="/blog.html" class="nav-link active">Insights</a></li>
+                <li class="nav-item"><a href="/contact.html" class="nav-link nav-cta">Contact</a></li>
+                <li class="nav-item nav-theme-item"><button class="theme-toggle" type="button" aria-label="Switch to light theme"><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg></button></li>
+            </ul>
+            <button class="hamburger" type="button" aria-label="Open menu"><span class="bar"></span><span class="bar"></span><span class="bar"></span></button>
+        </div>
+    </nav>
+    <main class="article-wrap">
+        <article>
+            <p class="eyebrow"><a href="/blog.html?series=code">Astuces de code</a> · SQL · T-SQL</p>
+            <h1>Pourquoi cette requête est-elle lente ? Une liste de contrôle pratique pour optimiser son SQL</h1>
+            <p class="meta"><time datetime="2026-12-01">1 décembre 2026</time> · 5 min de lecture <a class="lang-switch" href="/blog/sql-query-optimisation.html" hreflang="en">Read in English</a></p>
+            <p class="standfirst">Une requête de rapport mensuel qui joint une grande table de paiements ne devrait pas prendre des minutes. Parcourez les quatre vérifications qui règlent la plupart des requêtes SQL lentes : lire le plan d&#x27;exécution réel, rendre les prédicats « sargables », indexer pour la requête réellement exécutée et corriger les statistiques périmées.</p>
+            <div class="prose">
+<p>Chaque équipe de données en connaît une : la requête du rapport mensuel qui prenait quelques secondes et qui prend maintenant des minutes — découverte, en général, cinq minutes avant l'échéance du rapport. Cet article suit un exemple réaliste — un rapport de paiements par district pour un programme social — et les quatre vérifications qui règlent la plupart des requêtes lentes, dans l'ordre où il faut les essayer.</p>
+<p>Les deux tables :</p>
+<table>
+<thead>
+<tr>
+<th>Colonne</th>
+<th>Signification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>payment_id</code></td>
+<td>Identifiant du paiement (dans <code>dbo.beneficiary_payments</code>)</td>
+</tr>
+<tr>
+<td><code>beneficiary_id</code></td>
+<td>Qui a été payé ; jointure vers <code>dbo.beneficiaries</code></td>
+</tr>
+<tr>
+<td><code>programme_id</code></td>
+<td>Le programme auquel appartient le paiement</td>
+</tr>
+<tr>
+<td><code>payment_date</code></td>
+<td>La date du paiement</td>
+</tr>
+<tr>
+<td><code>amount</code></td>
+<td>Le montant du paiement</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>PAID</code>, <code>PENDING</code>, <code>FAILED</code></td>
+</tr>
+<tr>
+<td><code>district</code></td>
+<td>Le district du bénéficiaire (dans <code>dbo.beneficiaries</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>Et le rapport lent : le total payé par district en 2026.</p>
+<pre><code class="language-sql">SELECT b.district,
+       SUM(p.amount) AS total_paid,
+       COUNT(*)      AS payments
+FROM dbo.beneficiary_payments AS p
+JOIN dbo.beneficiaries        AS b
+  ON b.beneficiary_id = p.beneficiary_id
+WHERE YEAR(p.payment_date) = 2026
+  AND p.status = 'PAID'
+GROUP BY b.district;
+</code></pre>
+<h2 id="verification-1-mesurer-avant-de-changer-quoi-que-ce-soit">Vérification 1 : mesurer avant de changer quoi que ce soit</h2>
+<p>Optimiser sans mesurer, c'est deviner. Activez les deux diagnostics qui montrent où passent réellement le temps et les lectures, et capturez le plan d'exécution <em>réel</em>, pas le plan estimé :</p>
+<pre><code class="language-sql">SET STATISTICS IO ON;
+SET STATISTICS TIME ON;
+-- Exécutez la requête avec « Inclure le plan d'exécution réel » (Ctrl+M dans SSMS)
+</code></pre>
+<p>Lisez le plan de droite à gauche et cherchez trois choses : un <strong>balayage</strong> (scan) de la plus grande table (le moteur a lu toutes les lignes), une <strong>recherche par clé</strong> (key lookup) répétée pour un grand nombre de lignes (le moteur a trouvé les lignes par un index, puis est allé chercher chacune dans la table), et tout opérateur où le nombre de lignes estimé est très loin du nombre réel — cet écart signifie que l'optimiseur travaille avec de mauvaises informations, ce qui mène directement à la vérification 4. Notez les valeurs de départ (lectures logiques, temps écoulé) pour que chaque changement soit ensuite prouvé, pas espéré. Sur un système en production, le Query Store fait ce travail en continu et conserve l'historique pour vous.</p>
+<h2 id="verification-2-rendre-le-predicat-sargable">Vérification 2 : rendre le prédicat « sargable »</h2>
+<p>Regardez le filtre : <code>YEAR(p.payment_date) = 2026</code>. Envelopper la colonne dans une fonction oblige le moteur à évaluer la fonction pour chaque ligne avant de pouvoir filtrer — aucun index sur <code>payment_date</code> ne peut servir à une recherche directe (seek), donc la table est balayée en entier. La correction consiste à écrire la même condition comme un intervalle sur la colonne nue, qu'un index peut parcourir directement :</p>
+<pre><code class="language-sql">WHERE p.payment_date &gt;= '2026-01-01'
+  AND p.payment_date &lt;  '2027-01-01'
+  AND p.status = 'PAID'
+</code></pre>
+<p>Ce motif — un prédicat utilisable comme argument de recherche, dit <em>sargable</em> — est la correction la plus fréquente des requêtes lentes. Le même piège se présente sous la forme <code>CAST(colonne_date AS date)</code>, <code>LEFT(code, 3) = 'ABC'</code>, ou d'une jointure entre colonnes de types de données différents, qui oblige le moteur à convertir un côté ligne par ligne. Gardez les fonctions et les conversions du côté de la <em>valeur</em> comparée, jamais du côté de la colonne.</p>
+<h2 id="verification-3-indexer-pour-la-requete-reellement-executee">Vérification 3 : indexer pour la requête réellement exécutée</h2>
+<p>Avec un filtre sargable, un index peut enfin aider. La requête filtre sur <code>programme_id</code> et <code>payment_date</code> dans d'autres rapports, joint sur <code>beneficiary_id</code>, et lit <code>amount</code> et <code>status</code>. Un seul index composite peut la servir de bout en bout — les colonnes clés guident la recherche, et <code>INCLUDE</code> transporte les colonnes supplémentaires lues par la requête, si bien que le moteur ne retourne jamais à la table :</p>
+<pre><code class="language-sql">CREATE NONCLUSTERED INDEX IX_payments_programme_date
+ON dbo.beneficiary_payments (programme_id, payment_date)
+INCLUDE (beneficiary_id, amount, status);
+</code></pre>
+<p>Un tel index est dit <em>couvrant</em> : tout ce qu'il faut à la requête est dans l'index, et les recherches par clé de la vérification 1 disparaissent. Deux réserves. L'ordre compte — mettez d'abord les colonnes filtrées par égalité, puis la colonne d'intervalle. Et chaque index se paie à chaque insertion et mise à jour : indexez pour les requêtes exécutées chaque jour, pas pour toutes celles que quelqu'un pourrait lancer une fois.</p>
+<h2 id="verification-4-corriger-les-statistiques-avant-daccuser-le-plan">Vérification 4 : corriger les statistiques avant d'accuser le plan</h2>
+<p>Si le plan estime 1 ligne et en produit en réalité 1 000 000, l'optimiseur a choisi sa stratégie de jointure — boucles imbriquées, fusion ou hachage — à partir d'une fiction. La cause habituelle : des statistiques périmées, dont les histogrammes ne correspondent plus aux données, en général après un gros chargement. Rafraîchissez-les et comparez le plan de nouveau :</p>
+<pre><code class="language-sql">UPDATE STATISTICS dbo.beneficiary_payments;
+</code></pre>
+<p>Les statistiques se mettent normalement à jour automatiquement, mais le seuil automatique est proportionnellement élevé sur les très grandes tables : une table de faits peut absorber des millions de nouvelles lignes avant que ses statistiques bougent. Si une requête continue de choisir un mauvais plan pendant que ses données croissent, une maintenance planifiée des statistiques — ou une mise à jour ciblée après chaque gros chargement — est la correction ennuyeuse qui fonctionne. Ce n'est qu'une fois les statistiques justes qu'il vaut la peine de débattre des types de jointure : hachage pour de grands entrants non triés, fusion quand les deux côtés sont déjà triés sur la clé de jointure.</p>
+<h2 id="la-liste-de-controle-dans-lordre">La liste de contrôle, dans l'ordre</h2>
+<ol>
+<li><strong>Mesurer.</strong> Plan d'exécution réel et <code>STATISTICS IO</code>/<code>TIME</code> ; noter les valeurs de départ.</li>
+<li><strong>Filtrer de façon sargable.</strong> Aucune fonction sur les colonnes filtrées ou jointes ; des intervalles au lieu de <code>YEAR()</code>/<code>CAST()</code>.</li>
+<li><strong>Indexer avec discernement.</strong> Des index composites et couvrants pour les requêtes récurrentes ; les colonnes d'égalité d'abord.</li>
+<li><strong>Rafraîchir les statistiques.</strong> Surtout après de gros chargements ; revérifier les estimations du plan contre les valeurs réelles.</li>
+<li><strong>Demander moins.</strong> Pas de <code>SELECT *</code> (il neutralise les index couvrants), agréger l'ensemble le plus petit possible, et pré-agréger une énorme table de faits quand la question est à un niveau plus grossier.</li>
+</ol>
+<p>La même logique voyage : dans l'entrepôt (Warehouse) et le point de terminaison d'analyse SQL de Microsoft Fabric, comme en Spark SQL, on gère toujours des balayages, des stratégies de jointure et des métadonnées périmées — plus l'asymétrie des données (skew) sur les clés de jointure. Si les requêtes de rapport de votre équipe traînent et que personne ne s'occupe du réglage, c'est exactement le type de travail que je fais avec les équipes de programmes et de données — voyez <a href="/contact.html">ce que je propose</a>, et pour le côté écriture de requêtes du SQL, l'article compagnon sur les <a href="/blog/sql-window-function-patterns.html">motifs de fonctions fenêtres</a>.</p>
+            </div>
+            
+            <section class="sources"><h2>Sources</h2><ol><li><a href="https://learn.microsoft.com/sql/relational-databases/performance/display-an-actual-execution-plan" rel="noopener" target="_blank">Afficher un plan d&#x27;exécution réel</a> — Microsoft Learn</li><li><a href="https://learn.microsoft.com/sql/relational-databases/indexes/create-indexes-with-included-columns" rel="noopener" target="_blank">Créer des index avec des colonnes incluses</a> — Microsoft Learn</li><li><a href="https://learn.microsoft.com/sql/relational-databases/statistics/statistics" rel="noopener" target="_blank">Statistiques</a> — Microsoft Learn</li><li><a href="https://learn.microsoft.com/sql/relational-databases/performance/monitoring-performance-by-using-the-query-store" rel="noopener" target="_blank">Surveiller les performances avec le Query Store</a> — Microsoft Learn</li></ol></section>
+            <section class="author">
+                <img src="/assets/img/patricemirindi-640.jpg" width="72" height="72" alt="">
+                <div><h2>À propos de l'auteur</h2><p>Patrice Mirindi est analyste de données et économiste du développement bilingue, basé à Ottawa. Il conçoit des tableaux de bord, des flux de données et des analyses d'impact pour le secteur public, les organismes sans but lucratif et le développement international.</p>
+                <a class="pill pill-accent" href="/contact.html">Discutons de votre projet</a></div>
+            </section>
+            <p><a class="back" href="/blog.html">← Tous les articles</a></p>
+        </article>
+    </main>
+    <footer class="footer"><div class="container"><div class="footer-bottom"><p>&copy; Patrice Mirindi · Ottawa, ON · <a href="/blog/feed.xml">RSS</a></p></div></div></footer>
+    <script src="/assets/js/main.js"></script>
+    <script src="/assets/js/knowledge-chat.js" defer></script>
+</body>
+</html>

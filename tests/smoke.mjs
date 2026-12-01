@@ -201,6 +201,8 @@ async function main() {
     const aRice = await ask('How did you coach rice mills in West Africa with data?');
     if (process.env.SHOW_ANSWERS) console.log('  rice answer:', JSON.stringify(aRice).slice(0, 600));
     check(/rice-mill-academy-data-coaching|Rice Mill Academy/i.test(JSON.stringify(aRice)), 'chatbot: Rice Mill Academy article is in the knowledge base');
+    const aSql = await ask('Why is my SQL query with joins on large tables so slow?');
+    check(/sql-query-optimisation/.test(JSON.stringify(aSql)), 'chatbot: SQL optimisation question finds the optimisation article');
     const a6 = await ask('How do I let viewers change a chart axis with field parameters in Power BI?');
     check(/field-parameters|NAMEOF/.test(JSON.stringify(a6)), 'chatbot: field parameters question finds the Power BI article');
     const a7 = await ask('What share of the world uses the internet in the latest World Bank data?');
