@@ -12,7 +12,7 @@ published: true
 review_ok: []
 ---
 
-Le riz est l'un des aliments de base les plus importants en Afrique, et en Afrique de l'Ouest, une grande partie est encore importée. Entre le champ et l'assiette, il y a une étape qu'on oublie facilement : la rizerie. La capacité du riz local à concurrencer les importations dépend souvent moins du paddy lui-même que de la qualité du décorticage, du tri, de l'emballage et de la mise en marché.
+Le riz est l'un des aliments de base les plus importants en Afrique, et en Afrique de l'Ouest, une grande partie est encore importée. Entre le champ et l'assiette, il y a une étape qu'on oublie facilement : la rizerie. La compétitivité du riz local dépend souvent autant du décorticage, du tri, de l'emballage et de la mise en marché que du paddy lui-même.
 
 Cet article raconte un projet de mon parcours, la **Rice Mill Academy**, et le met en lien avec ce que disent les plus récentes données de la FAO et de l'USDA sur le marché à la fin de 2026.
 
@@ -20,7 +20,7 @@ Cet article raconte un projet de mon parcours, la **Rice Mill Academy**, et le m
 
 Le portrait mondial a changé cette campagne. Dans ses Perspectives de l'alimentation publiées le 19 novembre 2026, la FAO prévoit que la production mondiale de riz reculera pour la première fois en quatre campagnes, en raison de la baisse des marges des producteurs et de conditions météorologiques défavorables liées à El Niño, et qu'elle sera inférieure à l'utilisation ([FAO, 2026](https://www.fao.org/newsroom/detail/fao-food-outlook--global-food-commodity-supplies-remain-generally-ample--but-risks-are-mounting/en)). La Note sur l'offre et la demande de céréales du 6 novembre 2026 chiffre la prévision 2026-2027 à 552,0 millions de tonnes, en baisse de 2,5 %, pour une utilisation de 558,8 millions de tonnes ([FAO, 2026](https://www.fao.org/worldfoodsituation/csdb/en)).
 
-Bonne nouvelle : les stocks restent élevés. La FAO s'attend à ce que les réserves mondiales de riz demeurent à leur deuxième niveau le plus élevé jamais enregistré, et à ce que le commerce du riz reprenne de 2,9 % en 2027. Les pays importateurs ne font pas face à une pénurie, mais à un marché où le coussin est plus mince que l'an dernier.
+Bonne nouvelle : les stocks restent élevés. La FAO s'attend à ce que les réserves mondiales de riz demeurent à leur deuxième niveau le plus élevé jamais enregistré, et à ce que le commerce du riz reprenne de 2,9 % en 2027. Pas de pénurie donc, mais un coussin plus mince que l'an dernier.
 
 En Afrique subsaharienne, la demande continue de croître. Selon l'Agence Ecofin, qui rapporte les prévisions de l'USDA de mai 2026, la région devrait importer 19,3 millions de tonnes de riz en 2026-2027, contre 18,7 millions un an plus tôt, tandis que la consommation atteindrait 42,7 millions de tonnes et la production locale environ 23,4 millions de tonnes ([Agence Ecofin, 13 mai 2026](https://www.ecofinagency.com/news-agriculture/1305-55556-sub-saharan-africa-rice-imports-to-rise-again-in-2026/27-usda-says)). L'écart entre ce que la région consomme et ce qu'elle produit, c'est là que les rizeries locales ont de la place pour croître.
 
@@ -45,7 +45,7 @@ Cette question a guidé trois choix.
 
 **Partir de la chaîne de valeur, pas du chiffrier.** L'analyse de la chaîne de valeur montre d'où vient le paddy, comment il est transformé et où le riz blanchi est vendu. Elle fait ressortir les maillons les plus importants pour une rizerie donnée, ce qui permet de concentrer la collecte de données là, au lieu de tout mesurer.
 
-**Utiliser les outils que les gens ont déjà.** Excel se trouve sur presque tous les ordinateurs de bureau et suffit pour suivre les intrants, la production et les ventes. Power BI devient utile quand il faut comparer les mêmes indicateurs dans le temps ou entre plusieurs sites. Commencer simple garde la barrière basse et aide l'habitude à s'installer.
+**Utiliser les outils que les gens ont déjà.** Excel se trouve sur presque tous les ordinateurs de bureau et suffit pour suivre les intrants, la production et les ventes. Power BI devient utile quand il faut comparer les mêmes indicateurs dans le temps ou entre plusieurs sites.
 
 **Former, pas seulement conseiller.** L'accompagnement aide une rizerie à la fois. Une formation bâtie autour des mêmes questions pratiques permet de joindre de nombreuses rizeries dans plusieurs pays avec la même méthode, et permet au personnel de continuer à l'utiliser après le départ du conseiller.
 
@@ -53,11 +53,11 @@ Cette question a guidé trois choix.
 
 Avec le recul, quelques leçons valent bien au-delà du riz :
 
-1. **La transformation est un levier, pas un détail.** La production attire la plus grande partie de l'attention, mais c'est l'étape qui transforme une culture brute en produit commercialisable qui décide si l'offre locale peut répondre à la demande urbaine. La hausse des importations, plus haut, montre l'ampleur de la marge de progression.
+1. **La transformation est un levier, pas un détail.** La production attire la plus grande partie de l'attention, mais c'est l'étape qui transforme une culture brute en produit commercialisable qui décide si l'offre locale peut répondre à la demande urbaine.
 2. **Des problèmes régionaux demandent des méthodes reproductibles.** Quatre pays, ce sont des langues, des monnaies et des règles de marché différentes. Une formation commune et un même ensemble d'indicateurs rendent les résultats comparables et favorisent l'apprentissage entre pays.
 3. **Garder les données près de la décision.** Une courte liste d'indicateurs que les gestionnaires mettent à jour eux-mêmes vaut mieux qu'une grande enquête qu'ils ne revoient jamais.
-4. **Renforcer les capacités dans les outils que les gens possèdent.** Excel d'abord, Power BI quand la comparaison dans le temps et entre sites devient la question. Une petite entreprise ou une équipe de projet peut continuer à s'en servir sans aide extérieure.
-5. **Suivre les signaux du marché.** Avec une production mondiale de riz en baisse cette campagne et une demande d'importation toujours en hausse, une transformation locale concurrentielle compte davantage, pas moins. Les programmes qui suivent déjà la performance des rizeries seront les mieux placés pour réagir.
+4. **Renforcer les capacités dans les outils que les gens possèdent.** Excel d'abord, Power BI quand la comparaison dans le temps et entre sites devient la question.
+5. **Suivre les signaux du marché.** Avec une production mondiale de riz en baisse cette campagne et une demande d'importation toujours en hausse, une transformation locale concurrentielle compte davantage, pas moins.
 
 ## Ce que cela veut dire pour votre équipe
 
