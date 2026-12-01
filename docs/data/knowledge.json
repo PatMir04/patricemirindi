@@ -1,6 +1,6 @@
 {
-"generated": "2026-11-27",
-"count": 181,
+"generated": "2026-11-30",
+"count": 185,
 "docs": [
 {
 "id": "article-0",
@@ -39,7 +39,7 @@
 "Data",
 "Dashboards"
 ],
-"text": "Growth held steady The world economy grew 2.92% in 2025 , and GDP per capita reached $14,406 . Inflation held near 3% in 2025, at 3.04% , exports held at 29.5% of GDP , and unemployment sat at 4.79% . None of these numbers describes a boom, but together they describe an expansion that is still intact: output rising, price pressures steady, and labour markets holding. For programme teams, this is the backdrop against which country-level results should be read — a country growing more slowly than 2.9% in 2025 was losing ground against the world average."
+"text": "Growth held steady The world economy grew 2.92% in 2025 , and GDP per capita reached $14,406 . Inflation eased to 3.04% , exports held at 29.5% of GDP , and unemployment sat at 4.79% . None of these numbers describes a boom, but together they describe an expansion that is still intact: output rising, price pressures cooling, and labour markets holding. For programme teams, this is the backdrop against which country-level results should be read — a country growing more slowly than 2.9% in 2025 was losing ground against the world average."
 },
 {
 "id": "article-3",
@@ -156,7 +156,7 @@
 "Data",
 "Dashboards"
 ],
-"text": "Une croissance stable L'économie mondiale a crû de 2,92 % en 2025 , et le PIB par habitant a atteint 14 406 $ . L'inflation s'est maintenue à 3,04 % , les exportations se sont maintenues à 29,5 % du PIB et le chômage s'établissait à 4,79 % . Aucun de ces chiffres ne décrit un boom, mais ensemble ils décrivent une expansion toujours intacte : une production en hausse, des tensions sur les prix stables et des marchés du travail qui tiennent. Pour les équipes de programmes, c'est l'arrière-plan auquel comparer les résultats par pays : un pays dont la croissance était inférieure à 2,9 % en 2025 perdait du terrain par rapport à la moyenne mondiale."
+"text": "Une croissance stable L'économie mondiale a crû de 2,92 % en 2025 , et le PIB par habitant a atteint 14 406 $ . L'inflation a reculé à 3,04 % , les exportations se sont maintenues à 29,5 % du PIB et le chômage s'établissait à 4,79 % . Aucun de ces chiffres ne décrit un boom, mais ensemble ils décrivent une expansion toujours intacte : une production en hausse, des tensions sur les prix qui s'apaisent et des marchés du travail qui tiennent. Pour les équipes de programmes, c'est l'arrière-plan auquel comparer les résultats par pays : un pays dont la croissance était inférieure à 2,9 % en 2025 perdait du terrain par rapport à la moyenne mondiale."
 },
 {
 "id": "article-12",
@@ -1504,7 +1504,7 @@
 "title": "Systems Analysis & Data Engineering",
 "url": "/skills-expertise.html",
 "tags": [],
-"text": "Systems Analysis & Data Engineering: Microsoft Fabric (lakehouses, warehouses, pipelines), Microsoft Dynamics 365 F&O (Synapse Link, reporting and analytics support), SQL (T-SQL, Spark SQL), Power BI semantic models and DAX, Systems analysis and requirements, Git and GitHub."
+"text": "Systems Analysis & Data Engineering: Microsoft Fabric (lakehouses, warehouses, pipelines), SQL (T-SQL, Spark SQL), Power BI semantic models and DAX, Systems analysis and requirements, Git and GitHub."
 },
 {
 "id": "skills-114",
@@ -2501,6 +2501,71 @@
 "définitions"
 ],
 "text": "Trois termes de géographie qui reviennent souvent dans le travail de développement. L'Afrique subsaharienne désigne la partie de l'Afrique au sud du désert du Sahara, par opposition à l'Afrique du Nord (le Maroc, l'Égypte et leurs voisins de la Méditerranée). Le Sahel est la bande semi-aride juste au sud du Sahara, qui s'étend du Sénégal vers le Tchad et le Soudan en passant par le Mali, le Burkina Faso et le Niger ; plusieurs pays du tableau de bord sont sahéliens. La CEDEAO, Communauté économique des États de l'Afrique de l'Ouest, est le bloc régional des pays ouest-africains, tandis que la Communauté d'Afrique de l'Est (CAE) joue le même rôle pour le Kenya, l'Ouganda, la Tanzanie, le Rwanda, le Burundi et la RD Congo, et la SADC couvre l'Afrique australe, dont l'Afrique du Sud et la Tanzanie."
+},
+{
+"id": "faq-181",
+"type": "faq",
+"lang": "en",
+"title": "How do I calculate the sample size for a household survey?",
+"url": "/skills-expertise.html",
+"tags": [
+"sample size",
+"survey design",
+"household survey",
+"sampling",
+"power calculation",
+"survey methods"
+],
+"text": "Start from the precision you need for your key indicator. For a proportion, the simple-random-sampling size is n0 = Z² × p(1−p) / e². At 95% confidence (Z = 1.96), with p = 0.5 (the most conservative choice) and a margin of error e = 0.05, that gives 1.96² × 0.25 / 0.0025 ≈ 384 households. If the total population N is small, apply the finite population correction: n = n0 / (1 + (n0 − 1)/N). Household surveys are almost never simple random samples, though: with cluster sampling (villages or enumeration areas), multiply by the design effect DEFF = 1 + (m − 1) × ICC, where m is the households per cluster and ICC the intra-cluster correlation — a DEFF of 1.5 to 2 is common, which can nearly double the sample. Then inflate for non-response by dividing by the expected response rate (÷ 0.90 if you expect 90%). For an impact evaluation the logic changes: size the sample for statistical power instead (typically 5% significance, 80% power and a stated minimum detectable effect) — and remember the number of clusters usually matters more than the households per cluster. Patrice designs household surveys and impact evaluations end to end — sampling, sample-size and power calculations, instruments and analysis — for development programmes."
+},
+{
+"id": "faq-182",
+"type": "faq",
+"lang": "fr",
+"title": "Comment calculer la taille d'échantillon d'une enquête auprès des ménages ?",
+"url": "/skills-expertise.html",
+"tags": [
+"taille d'échantillon",
+"conception d'enquête",
+"enquête ménages",
+"échantillonnage",
+"puissance statistique",
+"méthodes d'enquête"
+],
+"text": "Commencez par la précision visée pour votre indicateur clé. Pour une proportion, la taille en échantillonnage aléatoire simple est n0 = Z² × p(1−p) / e². À 95 % de confiance (Z = 1,96), avec p = 0,5 (le choix le plus prudent) et une marge d'erreur e = 0,05, on obtient 1,96² × 0,25 / 0,0025 ≈ 384 ménages. Si la population totale N est petite, appliquez la correction pour population finie : n = n0 / (1 + (n0 − 1)/N). Mais une enquête ménages n'est presque jamais un échantillon aléatoire simple : avec un échantillonnage en grappes (villages ou zones de dénombrement), multipliez par l'effet de plan DEFF = 1 + (m − 1) × ICC, où m est le nombre de ménages par grappe et ICC la corrélation intra-grappe — un DEFF de 1,5 à 2 est courant, ce qui peut presque doubler l'échantillon. Majorez ensuite pour la non-réponse en divisant par le taux de réponse attendu (÷ 0,90 si vous attendez 90 %). Pour une évaluation d'impact, la logique change : dimensionnez pour la puissance statistique (en général seuil de 5 %, puissance de 80 % et un effet minimum détectable explicite) — et retenez que le nombre de grappes compte habituellement plus que le nombre de ménages par grappe. Patrice conçoit des enquêtes ménages et des évaluations d'impact de bout en bout — échantillonnage, calculs de taille et de puissance, instruments et analyse — pour des programmes de développement."
+},
+{
+"id": "faq-183",
+"type": "faq",
+"lang": "en",
+"title": "How do I run a regression with clustered standard errors in Stata and in R?",
+"url": "/skills-expertise.html",
+"tags": [
+"clustered standard errors",
+"stata",
+"r",
+"regression",
+"survey methods",
+"fixest"
+],
+"text": "Cluster when observations inside a group — a village, school or facility — are not independent of each other, and cluster at the level where the treatment was assigned or the sampling was done. In Stata it is one option: regress outcome treatment controls, vce(cluster village_id). With many fixed effects, use reghdfe (the ftools/reghdfe packages), which clusters the same way. In R, base lm() has NO cluster argument — lm(y ~ x, cluster = village_id) is a mistake people copy from Stata. The clean modern route is fixest: feols(outcome ~ treatment + controls, data = df, cluster = ~village_id). The classic route keeps your lm() model and fixes the variance afterwards: fit <- lm(outcome ~ treatment + controls, data = df), then coeftest(fit, vcov. = vcovCL(fit, cluster = df$village_id)) with the sandwich and lmtest packages. One caveat for both: cluster-robust errors need enough clusters — roughly 30 to 50 or more. With only a handful of clusters, use a wild cluster bootstrap (fwildclusterboot in R, boottest in Stata) instead of trusting the default p-values. Patrice runs exactly this kind of analysis — survey regressions and impact estimates in R and Stata — for programme teams."
+},
+{
+"id": "faq-184",
+"type": "faq",
+"lang": "fr",
+"title": "Comment lancer une régression avec des erreurs-types regroupées (cluster) sous Stata et sous R ?",
+"url": "/skills-expertise.html",
+"tags": [
+"erreurs-types regroupées",
+"cluster",
+"stata",
+"r",
+"régression",
+"méthodes d'enquête",
+"fixest"
+],
+"text": "Regroupez (cluster) lorsque les observations d'un même groupe — un village, une école, un établissement — ne sont pas indépendantes entre elles, et regroupez au niveau où le traitement a été assigné ou l'échantillonnage réalisé. Sous Stata, c'est une simple option : regress outcome treatment controls, vce(cluster village_id). Avec beaucoup d'effets fixes, utilisez reghdfe (paquets ftools/reghdfe), qui regroupe de la même façon. Sous R, la fonction lm() de base n'a AUCUN argument cluster — lm(y ~ x, cluster = village_id) est une erreur copiée de Stata. La voie moderne et propre est fixest : feols(outcome ~ treatment + controls, data = df, cluster = ~village_id). La voie classique conserve votre modèle lm() et corrige la variance ensuite : fit <- lm(outcome ~ treatment + controls, data = df), puis coeftest(fit, vcov. = vcovCL(fit, cluster = df$village_id)) avec les paquets sandwich et lmtest. Une réserve, valable pour les deux : les erreurs-types robustes aux grappes exigent assez de grappes — environ 30 à 50 ou plus. Avec seulement quelques grappes, utilisez un bootstrap wild cluster (fwildclusterboot sous R, boottest sous Stata) plutôt que les p-values par défaut. Patrice mène exactement ce type d'analyse — régressions d'enquête et estimations d'impact sous R et Stata — pour des équipes de programmes."
 }
 ]
 }
