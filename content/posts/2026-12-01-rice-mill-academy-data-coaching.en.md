@@ -55,7 +55,7 @@ Looking back, a few lessons apply well beyond rice:
 
 1. **Processing is a lever, not an afterthought.** Production gets most of the attention, but the stage that turns a raw crop into a market product decides whether local supply can meet urban demand. The growing import figures above show how much room there is.
 2. **Regional problems need repeatable methods.** Four countries means different languages, currencies and market rules. A shared course and a common set of indicators make results comparable and support learning between countries.
-3. **Keep the data close to the decision.** A short list of indicators that managers update themselves is worth more than a large survey they never see again.
+3. **Keep the data close to the decision.** A short list of indicators that managers update themselves is worth more than a large survey they never see again. For a rice mill, that list can be as short as four: milling recovery rate (milled rice out per tonne of paddy in), capacity utilization, broken-rice share, and energy cost per tonne milled — each one tied to a decision the manager makes that week, whether to adjust the mill settings, schedule a shift, or renegotiate a paddy price.
 4. **Build capacity in the tools people own.** Excel first, Power BI when comparison across time and sites becomes the question. Both are tools a small business or a project team can keep using without outside help.
 5. **Watch the market signals.** With world rice production forecast to fall this season and import demand still rising, competitive local processing matters more, not less. Programmes that already track mill performance will be best placed to respond.
 
