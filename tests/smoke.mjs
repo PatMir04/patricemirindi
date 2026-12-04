@@ -160,11 +160,12 @@ async function main() {
     check(n0 >= 3, `dashboard: trend chart draws the default countries (${n0})`);
     check(await page.locator('#dash-status').isHidden(), 'dashboard: loading message clears');
     await page.selectOption('#indicator', 'SP.DYN.LE00.IN');
-    await page.waitForTimeout(800);
+    // The title is set only after the new indicator's data arrives; the live World Bank API can take several seconds.
+    await page.waitForFunction(() => (document.getElementById('chart-title')?.textContent || '').includes('Life expectancy'), null, { timeout: 15000 }).catch(() => {});
     check((await page.textContent('#chart-title')).includes('Life expectancy'), 'dashboard: indicator change updates the chart title');
     check(page.url().includes('i=SP.DYN.LE00.IN'), 'dashboard: URL keeps the selected indicator');
     await page.getByRole('button', { name: "Where I've worked" }).click();
-    await page.waitForTimeout(800);
+    await page.waitForFunction(() => (Chart.getChart('trend-chart')?.data.datasets.length || 0) >= 6, null, { timeout: 15000 }).catch(() => {});
     const n1 = await page.evaluate(() => Chart.getChart('trend-chart')?.data.datasets.length || 0);
     check(n1 >= 6, `dashboard: preset loads its countries (${n1})`);
     await page.selectOption('#year-from', '2015');
