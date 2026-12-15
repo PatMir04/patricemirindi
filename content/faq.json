@@ -847,5 +847,39 @@
    "fixest"
   ],
   "a": "Regroupez (cluster) lorsque les observations d'un même groupe — un village, une école, un établissement — ne sont pas indépendantes entre elles, et regroupez au niveau où le traitement a été assigné ou l'échantillonnage réalisé. Sous Stata, c'est une simple option : regress outcome treatment controls, vce(cluster village_id). Avec beaucoup d'effets fixes, utilisez reghdfe (paquets ftools/reghdfe), qui regroupe de la même façon. Sous R, la fonction lm() de base n'a AUCUN argument cluster — lm(y ~ x, cluster = village_id) est une erreur copiée de Stata. La voie moderne et propre est fixest : feols(outcome ~ treatment + controls, data = df, cluster = ~village_id). La voie classique conserve votre modèle lm() et corrige la variance ensuite : fit <- lm(outcome ~ treatment + controls, data = df), puis coeftest(fit, vcov. = vcovCL(fit, cluster = df$village_id)) avec les paquets sandwich et lmtest. Une réserve, valable pour les deux : les erreurs-types robustes aux grappes exigent assez de grappes — environ 30 à 50 ou plus. Avec seulement quelques grappes, utilisez un bootstrap wild cluster (fwildclusterboot sous R, boottest sous Stata) plutôt que les p-values par défaut. Patrice mène exactement ce type d'analyse — régressions d'enquête et estimations d'impact sous R et Stata — pour des équipes de programmes."
+ },
+ {
+  "lang": "en",
+  "q": "How do I make a data pipeline idempotent, so re-running it is safe?",
+  "url": "/skills-expertise.html",
+  "tags": [
+   "data pipelines",
+   "idempotency",
+   "etl",
+   "elt",
+   "delta lake",
+   "merge",
+   "upsert",
+   "microsoft fabric",
+   "data engineering"
+  ],
+  "a": "An idempotent pipeline produces the same result no matter how many times the same load runs — so a retry, a backfill or a manual re-run never creates duplicates or double counts. Four patterns do most of the work. (1) Load by partition, not by append: key every run to a business date or batch, and overwrite that partition (INSERT OVERWRITE, or Delta Lake replaceWhere on the partition column) instead of appending to it — re-running simply rewrites the same slice. (2) Where rows arrive individually, upsert on the business key with MERGE: match on the natural key, update when changed, insert when new, so the same source row can land any number of times and still exist once. (3) Deduplicate explicitly before writing — ROW_NUMBER() over the business key ordered by the latest update timestamp, keep row 1 — because sources do resend records. (4) Publish atomically: land and clean in a staging area, run row-count and key checks, and only then swap or merge into the table readers use, so a failed run leaves the last good version untouched, never a half-loaded table. Two supporting habits: keep a checkpoint or watermark of what has already been processed so incremental runs resume instead of restarting, and make late-arriving data land in its own business-date partition rather than today's, so history stays correct. Before scheduling, run this checklist: re-run yesterday's load against a test copy and diff the row counts and key totals; confirm every target table has a stable business key; confirm the watermark only advances after a successful publish. Patrice designs pipelines this way — idempotent, restartable loads across SQL, PySpark and Microsoft Fabric — in the data platforms he delivers for clients."
+ },
+ {
+  "lang": "fr",
+  "q": "Comment rendre un pipeline de données idempotent, pour pouvoir le relancer sans risque ?",
+  "url": "/skills-expertise.html",
+  "tags": [
+   "pipelines de données",
+   "idempotence",
+   "etl",
+   "elt",
+   "delta lake",
+   "merge",
+   "upsert",
+   "microsoft fabric",
+   "ingénierie des données"
+  ],
+  "a": "Un pipeline idempotent produit le même résultat quel que soit le nombre de relances du même chargement — une reprise, un rattrapage ou une relance manuelle ne créent donc ni doublons ni doubles comptages. Quatre motifs font l'essentiel du travail. (1) Chargez par partition, pas par ajout : rattachez chaque exécution à une date métier ou à un lot, et écrasez cette partition (INSERT OVERWRITE, ou replaceWhere de Delta Lake sur la colonne de partition) au lieu d'y ajouter des lignes — relancer réécrit simplement la même tranche. (2) Quand les lignes arrivent une à une, faites un upsert sur la clé métier avec MERGE : correspondance sur la clé naturelle, mise à jour si la ligne a changé, insertion si elle est nouvelle — la même ligne source peut arriver plusieurs fois et n'exister qu'une fois. (3) Dédupliquez explicitement avant d'écrire — ROW_NUMBER() sur la clé métier, ordonné par l'horodatage de mise à jour le plus récent, en gardant la ligne 1 — car les sources renvoient effectivement des enregistrements. (4) Publiez de façon atomique : déposez et nettoyez dans une zone de transit, vérifiez les nombres de lignes et les clés, puis seulement ensuite basculez ou fusionnez vers la table que lisent les utilisateurs — une exécution échouée laisse donc la dernière bonne version intacte, jamais une table à moitié chargée. Deux habitudes en appui : conservez un point de contrôle ou un filigrane de ce qui a déjà été traité, pour que les chargements incrémentaux reprennent au lieu de recommencer, et faites arriver les données tardives dans leur propre partition de date métier plutôt que dans celle du jour, pour que l'historique reste juste. Avant de planifier, passez cette liste de contrôle : relancez le chargement de la veille sur une copie de test et comparez les nombres de lignes et les totaux par clé ; vérifiez que chaque table cible a une clé métier stable ; vérifiez que le filigrane n'avance qu'après une publication réussie. Patrice conçoit des pipelines de cette façon — des chargements idempotents et relançables en SQL, PySpark et Microsoft Fabric — dans les plateformes de données qu'il livre pour ses clients."
  }
 ]
