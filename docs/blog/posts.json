@@ -1,5 +1,43 @@
 [
  {
+  "slug": "sofi-2026-healthy-diet-cost",
+  "lang": "en",
+  "title": "Hunger is easing again. The next gains lie between the farm and the plate",
+  "summary": "The UN's State of Food Security and Nutrition in the World 2026 shows global hunger falling for a third year in a row. It also finds that most of what a healthy diet costs is added after the farm gate, which points to practical work in storage, processing and logistics.",
+  "date": "2026-12-15",
+  "series": "development",
+  "seriesLabel": "Economic development",
+  "tags": [
+   "Food security",
+   "Nutrition",
+   "Value chains",
+   "Africa",
+   "Data"
+  ],
+  "url": "/blog/sofi-2026-healthy-diet-cost.html",
+  "readMinutes": 5,
+  "published": true
+ },
+ {
+  "slug": "sofi-2026-healthy-diet-cost",
+  "lang": "fr",
+  "title": "La faim recule encore. Les prochains gains se jouent entre la ferme et l'assiette",
+  "summary": "Le rapport de l'ONU sur l'état de la sécurité alimentaire et de la nutrition dans le monde 2026 montre une baisse de la faim pour la troisième année consécutive. Il révèle aussi que l'essentiel du coût d'une alimentation saine s'ajoute après la sortie de la ferme, ce qui ouvre des pistes concrètes en entreposage, transformation et logistique.",
+  "date": "2026-12-15",
+  "series": "development",
+  "seriesLabel": "Développement économique",
+  "tags": [
+   "Food security",
+   "Nutrition",
+   "Value chains",
+   "Africa",
+   "Data"
+  ],
+  "url": "/blog/sofi-2026-healthy-diet-cost.fr.html",
+  "readMinutes": 5,
+  "published": true
+ },
+ {
   "slug": "rice-mill-academy-data-coaching",
   "lang": "en",
   "title": "From the field: coaching West African rice mills with data",
