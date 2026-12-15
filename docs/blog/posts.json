@@ -1,5 +1,77 @@
 [
  {
+  "slug": "fabric-workspaces",
+  "lang": "en",
+  "title": "Workspaces in Microsoft Fabric: where everything lives",
+  "summary": "A Fabric workspace is the container every item lives in — and the first security boundary in the whole platform. One workspace per project, four roles, one capacity: get that shape right and the lakehouse, the pipeline and the report all inherit it. Get it wrong and you spend the project untangling who can see what.",
+  "date": "2026-12-15",
+  "series": "fabric",
+  "seriesLabel": "Microsoft Fabric & Power BI",
+  "tags": [
+   "Microsoft Fabric",
+   "Workspaces",
+   "OneLake",
+   "Power BI"
+  ],
+  "url": "/blog/fabric-workspaces.html",
+  "readMinutes": 7,
+  "published": true
+ },
+ {
+  "slug": "fabric-workspaces",
+  "lang": "fr",
+  "title": "Les espaces de travail dans Microsoft Fabric : là où tout vit",
+  "summary": "Un espace de travail Fabric est le conteneur où vit chaque élément — et la première frontière de sécurité de toute la plateforme. Un espace de travail par projet, quatre rôles, une capacité : si cette forme est bonne, le lakehouse, le pipeline et le rapport en héritent. Si elle est mauvaise, on passe le projet à démêler qui peut voir quoi.",
+  "date": "2026-12-15",
+  "series": "fabric",
+  "seriesLabel": "Microsoft Fabric et Power BI",
+  "tags": [
+   "Microsoft Fabric",
+   "Workspaces",
+   "OneLake",
+   "Power BI"
+  ],
+  "url": "/blog/fabric-workspaces.fr.html",
+  "readMinutes": 9,
+  "published": true
+ },
+ {
+  "slug": "what-is-microsoft-fabric",
+  "lang": "en",
+  "title": "What is Microsoft Fabric? The map before the tools",
+  "summary": "Month-end reporting usually means the same numbers copied between spreadsheets, a Power BI file and a pipeline nobody owns any more. Microsoft Fabric replaces that patchwork with one platform: seven workloads sharing one lake, OneLake, and one pool of capacity — so the data is copied once, governed once, and reported from the same source.",
+  "date": "2026-12-15",
+  "series": "fabric",
+  "seriesLabel": "Microsoft Fabric & Power BI",
+  "tags": [
+   "Microsoft Fabric",
+   "OneLake",
+   "Power BI",
+   "Data Pipelines"
+  ],
+  "url": "/blog/what-is-microsoft-fabric.html",
+  "readMinutes": 6,
+  "published": true
+ },
+ {
+  "slug": "what-is-microsoft-fabric",
+  "lang": "fr",
+  "title": "Qu'est-ce que Microsoft Fabric ? La carte avant les outils",
+  "summary": "En fin de mois, le rapportage ressemble souvent aux mêmes chiffres recopiés entre tableurs, un fichier Power BI et un pipeline dont plus personne n'est vraiment responsable. Microsoft Fabric remplace ce bricolage par une seule plateforme : sept charges de travail qui partagent un même lac, OneLake, et un même pool de capacité — les données sont copiées une fois, gouvernées une fois, et le rapport part de la même source.",
+  "date": "2026-12-15",
+  "series": "fabric",
+  "seriesLabel": "Microsoft Fabric et Power BI",
+  "tags": [
+   "Microsoft Fabric",
+   "OneLake",
+   "Power BI",
+   "Data Pipelines"
+  ],
+  "url": "/blog/what-is-microsoft-fabric.fr.html",
+  "readMinutes": 7,
+  "published": true
+ },
+ {
   "slug": "rice-mill-academy-data-coaching",
   "lang": "en",
   "title": "From the field: coaching West African rice mills with data",
