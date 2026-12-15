@@ -350,9 +350,22 @@
                 e.chart.update();
             });
         });
+        // The free World Bank API sometimes hangs or fails for a moment: give each call
+        // a time limit and one retry before showing the "unavailable" note.
+        function wbFetchOnce(url) {
+            var ctrl = window.AbortController ? new AbortController() : null;
+            var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 12000) : null;
+            return fetch(url, ctrl ? { signal: ctrl.signal } : undefined)
+                .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+                .then(function (d) { clearTimeout(timer); return d; }, function (e) { clearTimeout(timer); throw e; });
+        }
+        function wbFetch(url) {
+            return wbFetchOnce(url).catch(function () {
+                return new Promise(function (res) { setTimeout(res, 1500); }).then(function () { return wbFetchOnce(url); });
+            });
+        }
         function wb(code, key, pair, type) {
-            return fetch('https://api.worldbank.org/v2/country/WLD/indicator/' + code + '?format=json&date=2000:2030&per_page=60')
-                .then(function (r) { return r.json(); })
+            return wbFetch('https://api.worldbank.org/v2/country/WLD/indicator/' + code + '?format=json&date=2000:2030&per_page=60')
                 .then(function (d) {
                     var rows = (d[1] || []).filter(function (x) { return x.value !== null; }).reverse();
                     if (!rows.length) throw new Error('no data');

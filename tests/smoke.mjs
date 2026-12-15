@@ -90,6 +90,19 @@ async function main() {
     page.on('pageerror', e => { if (!offlineNoise(e.message)) errors.push(e.message); });
     page.on('console', m => { if (m.type() === 'error' && !/favicon|Failed to load resource/.test(m.text()) && !offlineNoise(m.text())) errors.push(m.text()); });
     page.on('response', r => { if (r.status() >= 400 && r.url().startsWith(base)) bad.push(r.status() + ' ' + r.url()); });
+    // World Bank calls, so a failed data check can say whether the API was slow, failing or fine
+    const wbLog = [], wbStart = new Map();
+    const wbName = u => { const m = u.match(/country\/([^/]+)\/indicator\/([^/?]+)/); return m ? decodeURIComponent(m[2]) + ' [' + decodeURIComponent(m[1]) + ']' : u; };
+    page.on('request', r => { if (r.url().includes('api.worldbank.org')) wbStart.set(r, Date.now()); });
+    page.on('requestfinished', async r => {
+      if (!wbStart.has(r)) return;
+      const res = await r.response().catch(() => null);
+      wbLog.push(`${wbName(r.url())} ${res ? res.status() : '?'} in ${Date.now() - wbStart.get(r)} ms`);
+    });
+    page.on('requestfailed', r => {
+      if (wbStart.has(r)) wbLog.push(`${wbName(r.url())} failed (${r.failure()?.errorText}) after ${Date.now() - wbStart.get(r)} ms`);
+    });
+    page.wbReport = () => wbLog.length ? ' — World Bank calls: ' + wbLog.join('; ') : ' — no World Bank call finished';
     await page.goto(base + p, { waitUntil: 'load' });
     await page.waitForTimeout(800);
     return { page, errors, bad };
@@ -121,8 +134,12 @@ async function main() {
     check(await page.locator('#services .card').count() === 4, 'home: four service cards');
     check(await page.locator('#latest-card').isVisible(), 'home: latest-article card visible');
     check(await page.locator('#post-cards .card').count() >= 1, 'home: recent articles listed');
-    const charts = await page.evaluate(() => ['c-pov', 'c-acc', 'c-agr', 'c-co2'].map(id => !!(window.Chart && Chart.getChart(id))));
-    check(charts.every(Boolean), `home: all four indicator charts render (${charts})`);
+    // Each chart waits on its own live World Bank call (with one retry), so give them time
+    // instead of reading them at a fixed moment after load.
+    const CHART_IDS = ['c-pov', 'c-acc', 'c-agr', 'c-co2'];
+    await page.waitForFunction(ids => window.Chart && ids.every(id => Chart.getChart(id)), CHART_IDS, { timeout: 30000 }).catch(() => {});
+    const charts = await page.evaluate(ids => ids.map(id => !!(window.Chart && Chart.getChart(id))), CHART_IDS);
+    check(charts.every(Boolean), `home: all four indicator charts render (${charts})` + (charts.every(Boolean) ? '' : page.wbReport()));
     const heroPill = await page.evaluate(() => {
       const el = document.querySelector('a.pill-accent');
       if (!el) return null;
@@ -155,17 +172,25 @@ async function main() {
   console.log('• dashboard');
   {
     const { page, errors } = await open('/data-analytics.html');
-    await page.waitForFunction(() => window.Chart && Chart.getChart('trend-chart'), null, { timeout: 15000 }).catch(() => {});
+    await page.waitForFunction(() => window.Chart && Chart.getChart('trend-chart'), null, { timeout: 30000 }).catch(() => {});
     const n0 = await page.evaluate(() => Chart.getChart('trend-chart')?.data.datasets.length || 0);
-    check(n0 >= 3, `dashboard: trend chart draws the default countries (${n0})`);
+    const status0 = (await page.textContent('#dash-status') || '').trim();
+    check(n0 >= 3, `dashboard: trend chart draws the default countries (${n0})` + (n0 >= 3 ? '' : ` — status: "${status0}"` + page.wbReport()));
     check(await page.locator('#dash-status').isHidden(), 'dashboard: loading message clears');
     await page.selectOption('#indicator', 'SP.DYN.LE00.IN');
-    // The title is set only after the new indicator's data arrives; the live World Bank API can take several seconds.
-    await page.waitForFunction(() => (document.getElementById('chart-title')?.textContent || '').includes('Life expectancy'), null, { timeout: 15000 }).catch(() => {});
+    // Wait until the new indicator's data has arrived or the page has given up (each call has a
+    // 12 s limit and one retry, so up to about 26 s on a bad day for the live World Bank API).
+    await page.waitForFunction(() => {
+      const s = document.getElementById('dash-status');
+      const title = document.getElementById('chart-title')?.textContent || '';
+      return title.includes('Life expectancy') && (s.hidden || /error/.test(s.className));
+    }, null, { timeout: 30000 }).catch(() => {});
     check((await page.textContent('#chart-title')).includes('Life expectancy'), 'dashboard: indicator change updates the chart title');
+    const status1 = await page.evaluate(() => { const s = document.getElementById('dash-status'); return s.hidden ? '' : s.textContent.trim(); });
+    check(!status1, `dashboard: the new indicator's data loads` + (status1 ? ` — status: "${status1}"` + page.wbReport() : ''));
     check(page.url().includes('i=SP.DYN.LE00.IN'), 'dashboard: URL keeps the selected indicator');
     await page.getByRole('button', { name: "Where I've worked" }).click();
-    await page.waitForFunction(() => (Chart.getChart('trend-chart')?.data.datasets.length || 0) >= 6, null, { timeout: 15000 }).catch(() => {});
+    await page.waitForFunction(() => (Chart.getChart('trend-chart')?.data.datasets.length || 0) >= 6, null, { timeout: 30000 }).catch(() => {});
     const n1 = await page.evaluate(() => Chart.getChart('trend-chart')?.data.datasets.length || 0);
     check(n1 >= 6, `dashboard: preset loads its countries (${n1})`);
     await page.selectOption('#year-from', '2015');
