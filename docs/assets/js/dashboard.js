@@ -63,14 +63,33 @@
   }
 
   // ---------- data ----------
+  // The World Bank API is free and shared: now and then a request hangs or returns a gateway
+  // error, and the same request works a moment later. So each call gets a time limit and one
+  // automatic retry before the visitor sees an error.
+  var REQUEST_TIMEOUT_MS = 12000;
+  var RETRY_DELAY_MS = 1500;
+  function fetchJsonOnce(url) {
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, REQUEST_TIMEOUT_MS) : null;
+    return fetch(url, ctrl ? { signal: ctrl.signal } : undefined).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (d) { clearTimeout(timer); return d; }, function (e) {
+      clearTimeout(timer);
+      throw e && e.name === 'AbortError' ? new Error('the request timed out') : e;
+    });
+  }
+  function fetchJson(url) {
+    return fetchJsonOnce(url).catch(function () {
+      return new Promise(function (res) { setTimeout(res, RETRY_DELAY_MS); }).then(function () { return fetchJsonOnce(url); });
+    });
+  }
+
   function fetchIndicator(code, countries) {
     var key = code + '|' + countries.slice().sort().join(';');
     if (cache[key]) return Promise.resolve(cache[key]);
     var url = API + countries.join(';') + '/indicator/' + code + '?format=json&per_page=20000&date=' + FIRST_YEAR + ':' + THIS_YEAR;
-    return fetch(url).then(function (r) {
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r.json();
-    }).then(function (d) {
+    return fetchJson(url).then(function (d) {
       if (!Array.isArray(d) || !Array.isArray(d[1])) {
         var msg = d && d[0] && d[0].message ? d[0].message[0].value : 'Unexpected response';
         throw new Error(msg);
@@ -184,16 +203,28 @@
     current.view = { years: years, withData: withData, byC: byC };
   }
 
+  var loadSeq = 0;
   function load() {
     writeUrl();
     syncControls();
     setStatus('loading', 'Loading World Bank data…');
     var req = state.countries.slice();
+    var seq = ++loadSeq;
     return fetchIndicator(state.indicator, req).then(function (d) {
+      // A slower answer to an earlier selection must not replace the one the visitor picked since.
+      if (seq !== loadSeq) return;
       current = { indicator: d.indicator, rows: d.rows, lastUpdated: d.lastUpdated };
       render();
     }).catch(function (e) {
+      if (seq !== loadSeq) return;
       current = null;
+      // Don't leave the previous indicator's chart on screen under the new selection.
+      var ind = IND[state.indicator];
+      if (ind) $('chart-title').textContent = ind.name;
+      ['trend', 'rank'].forEach(function (k) { if (charts[k]) { charts[k].destroy(); charts[k] = null; } });
+      $('dash-table').innerHTML = '';
+      $('dash-source').innerHTML = '';
+      $('dash-notes').textContent = '';
       setStatus('error', 'Could not load data from the World Bank right now (' + e.message + ').');
       var b = document.createElement('button'); b.type = 'button'; b.className = 'dash-btn'; b.textContent = 'Try again';
       b.onclick = load; $('dash-status').appendChild(document.createTextNode(' ')); $('dash-status').appendChild(b);
