@@ -63,11 +63,12 @@
   }
 
   // ---------- data ----------
-  // The World Bank API is free and shared: now and then a request hangs or returns a gateway
-  // error, and the same request works a moment later. So each call gets a time limit and one
-  // automatic retry before the visitor sees an error.
-  var REQUEST_TIMEOUT_MS = 12000;
-  var RETRY_DELAY_MS = 1500;
+  // The World Bank API is free and shared and can be very slow, hang, or return a gateway
+  // error, and the same request works a moment later. So each attempt gets 20 seconds and
+  // up to two retries with backoff before the visitor sees an error. The dashboard makes
+  // one combined call per selection, so no concurrency queue is needed here.
+  var REQUEST_TIMEOUT_MS = 20000;
+  var RETRY_DELAYS_MS = [2000, 6000];
   function fetchJsonOnce(url) {
     var ctrl = window.AbortController ? new AbortController() : null;
     var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, REQUEST_TIMEOUT_MS) : null;
@@ -79,17 +80,23 @@
       throw e && e.name === 'AbortError' ? new Error('the request timed out') : e;
     });
   }
-  function fetchJson(url) {
-    return fetchJsonOnce(url).catch(function () {
-      return new Promise(function (res) { setTimeout(res, RETRY_DELAY_MS); }).then(function () { return fetchJsonOnce(url); });
+  function fetchJson(url, isCurrent, attempt) {
+    attempt = attempt || 0;
+    return fetchJsonOnce(url).catch(function (e) {
+      // A selection the visitor has already replaced should not keep retrying.
+      if (attempt >= RETRY_DELAYS_MS.length || (isCurrent && !isCurrent())) throw e;
+      return new Promise(function (res) { setTimeout(res, RETRY_DELAYS_MS[attempt]); }).then(function () {
+        if (isCurrent && !isCurrent()) throw e;
+        return fetchJson(url, isCurrent, attempt + 1);
+      });
     });
   }
 
-  function fetchIndicator(code, countries) {
+  function fetchIndicator(code, countries, isCurrent) {
     var key = code + '|' + countries.slice().sort().join(';');
     if (cache[key]) return Promise.resolve(cache[key]);
     var url = API + countries.join(';') + '/indicator/' + code + '?format=json&per_page=20000&date=' + FIRST_YEAR + ':' + THIS_YEAR;
-    return fetchJson(url).then(function (d) {
+    return fetchJson(url, isCurrent).then(function (d) {
       if (!Array.isArray(d) || !Array.isArray(d[1])) {
         var msg = d && d[0] && d[0].message ? d[0].message[0].value : 'Unexpected response';
         throw new Error(msg);
@@ -210,7 +217,7 @@
     setStatus('loading', 'Loading World Bank data…');
     var req = state.countries.slice();
     var seq = ++loadSeq;
-    return fetchIndicator(state.indicator, req).then(function (d) {
+    return fetchIndicator(state.indicator, req, function () { return seq === loadSeq; }).then(function (d) {
       // A slower answer to an earlier selection must not replace the one the visitor picked since.
       if (seq !== loadSeq) return;
       current = { indicator: d.indicator, rows: d.rows, lastUpdated: d.lastUpdated };
