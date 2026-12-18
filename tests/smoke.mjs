@@ -134,10 +134,13 @@ async function main() {
     check(await page.locator('#services .card').count() === 4, 'home: four service cards');
     check(await page.locator('#latest-card').isVisible(), 'home: latest-article card visible');
     check(await page.locator('#post-cards .card').count() >= 1, 'home: recent articles listed');
-    // Each chart waits on its own live World Bank call (with one retry), so give them time
-    // instead of reading them at a fixed moment after load.
+    // The page loads its four World Bank charts two at a time, and each call may take up to three
+    // 20 s attempts with 2 s and 6 s pauses (68 s). So wait until every chart has either drawn or
+    // given up with its "unavailable" note, up to two rounds of that (about 140 s), instead of a
+    // fixed time that is shorter than the page's own retries.
     const CHART_IDS = ['c-pov', 'c-acc', 'c-agr', 'c-co2'];
-    await page.waitForFunction(ids => window.Chart && ids.every(id => Chart.getChart(id)), CHART_IDS, { timeout: 30000 }).catch(() => {});
+    await page.waitForFunction(ids => window.Chart && ids.every(id => Chart.getChart(id) ||
+      /unavailable/.test(document.getElementById('s-' + id.slice(2))?.textContent || '')), CHART_IDS, { timeout: 150000 }).catch(() => {});
     const charts = await page.evaluate(ids => ids.map(id => !!(window.Chart && Chart.getChart(id))), CHART_IDS);
     check(charts.every(Boolean), `home: all four indicator charts render (${charts})` + (charts.every(Boolean) ? '' : page.wbReport()));
     const heroPill = await page.evaluate(() => {
@@ -172,25 +175,27 @@ async function main() {
   console.log('• dashboard');
   {
     const { page, errors } = await open('/data-analytics.html');
-    await page.waitForFunction(() => window.Chart && Chart.getChart('trend-chart'), null, { timeout: 30000 }).catch(() => {});
+    // Dashboard calls get up to three 20 s attempts with 2 s and 6 s pauses (68 s), so wait a little longer.
+    const DASH_WAIT = 75000;
+    await page.waitForFunction(() => window.Chart && Chart.getChart('trend-chart') ||
+      /error/.test(document.getElementById('dash-status')?.className || ''), null, { timeout: DASH_WAIT }).catch(() => {});
     const n0 = await page.evaluate(() => Chart.getChart('trend-chart')?.data.datasets.length || 0);
     const status0 = (await page.textContent('#dash-status') || '').trim();
     check(n0 >= 3, `dashboard: trend chart draws the default countries (${n0})` + (n0 >= 3 ? '' : ` — status: "${status0}"` + page.wbReport()));
     check(await page.locator('#dash-status').isHidden(), 'dashboard: loading message clears');
     await page.selectOption('#indicator', 'SP.DYN.LE00.IN');
-    // Wait until the new indicator's data has arrived or the page has given up (each call has a
-    // 12 s limit and one retry, so up to about 26 s on a bad day for the live World Bank API).
+    // Wait until the new indicator's data has arrived or the page has given up after its retries.
     await page.waitForFunction(() => {
       const s = document.getElementById('dash-status');
       const title = document.getElementById('chart-title')?.textContent || '';
       return title.includes('Life expectancy') && (s.hidden || /error/.test(s.className));
-    }, null, { timeout: 30000 }).catch(() => {});
+    }, null, { timeout: DASH_WAIT }).catch(() => {});
     check((await page.textContent('#chart-title')).includes('Life expectancy'), 'dashboard: indicator change updates the chart title');
     const status1 = await page.evaluate(() => { const s = document.getElementById('dash-status'); return s.hidden ? '' : s.textContent.trim(); });
     check(!status1, `dashboard: the new indicator's data loads` + (status1 ? ` — status: "${status1}"` + page.wbReport() : ''));
     check(page.url().includes('i=SP.DYN.LE00.IN'), 'dashboard: URL keeps the selected indicator');
     await page.getByRole('button', { name: "Where I've worked" }).click();
-    await page.waitForFunction(() => (Chart.getChart('trend-chart')?.data.datasets.length || 0) >= 6, null, { timeout: 30000 }).catch(() => {});
+    await page.waitForFunction(() => (Chart.getChart('trend-chart')?.data.datasets.length || 0) >= 6, null, { timeout: DASH_WAIT }).catch(() => {});
     const n1 = await page.evaluate(() => Chart.getChart('trend-chart')?.data.datasets.length || 0);
     check(n1 >= 6, `dashboard: preset loads its countries (${n1})`);
     await page.selectOption('#year-from', '2015');
