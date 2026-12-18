@@ -350,22 +350,42 @@
                 e.chart.update();
             });
         });
-        // The free World Bank API sometimes hangs or fails for a moment: give each call
-        // a time limit and one retry before showing the "unavailable" note.
+        // The free World Bank API can be very slow, especially when several calls
+        // land at once: run at most two at a time, give each attempt 20 seconds,
+        // and retry twice with backoff before showing the "unavailable" note.
         function wbFetchOnce(url) {
             var ctrl = window.AbortController ? new AbortController() : null;
-            var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 12000) : null;
+            var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 20000) : null;
             return fetch(url, ctrl ? { signal: ctrl.signal } : undefined)
                 .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
                 .then(function (d) { clearTimeout(timer); return d; }, function (e) { clearTimeout(timer); throw e; });
         }
-        function wbFetch(url) {
-            return wbFetchOnce(url).catch(function () {
-                return new Promise(function (res) { setTimeout(res, 1500); }).then(function () { return wbFetchOnce(url); });
+        function wbFetch(url, attempt) {
+            return wbFetchOnce(url).catch(function (e) {
+                if (attempt >= 2) throw e;
+                var wait = attempt === 0 ? 2000 : 6000;
+                return new Promise(function (res) { setTimeout(res, wait); })
+                    .then(function () { return wbFetch(url, attempt + 1); });
+            });
+        }
+        var wbRunning = 0, wbQueue = [];
+        function wbNext() {
+            while (wbRunning < 2 && wbQueue.length) {
+                var job = wbQueue.shift();
+                wbRunning++;
+                wbFetch(job.url, 0).then(job.resolve, job.reject).then(function () {
+                    wbRunning--; wbNext();
+                });
+            }
+        }
+        function wbQueued(url) {
+            return new Promise(function (resolve, reject) {
+                wbQueue.push({ url: url, resolve: resolve, reject: reject });
+                wbNext();
             });
         }
         function wb(code, key, pair, type) {
-            return wbFetch('https://api.worldbank.org/v2/country/WLD/indicator/' + code + '?format=json&date=2000:2030&per_page=60')
+            return wbQueued('https://api.worldbank.org/v2/country/WLD/indicator/' + code + '?format=json&date=2000:2030&per_page=60')
                 .then(function (d) {
                     var rows = (d[1] || []).filter(function (x) { return x.value !== null; }).reverse();
                     if (!rows.length) throw new Error('no data');
