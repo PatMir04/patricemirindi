@@ -81,6 +81,14 @@
     .chart-card h3 { color: var(--mn-ink); font-size: 1rem; margin: 0 0 4px; }
     .chart-card .src { color: var(--mn-muted); font-size: 0.8125rem; margin: 12px 0 0; }
     .chart-card canvas { width: 100% !important; height: 220px !important; }
+    .snap-card { padding: 12px 0 4px; }
+    .snap-card .snap-value { color: var(--mn-ink); font-size: 2rem; font-weight: 700; line-height: 1.1; margin: 0 0 8px; }
+    .snap-card .snap-take { margin: 0; color: var(--mn-body); line-height: 1.55; }
+    .insight-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    @media (max-width: 1100px) { .insight-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 900px) { .insight-cards { grid-template-columns: minmax(0, 1fr); } }
+    .insight-card .snap-value { color: var(--mn-ink); font-size: 2rem; font-weight: 700; line-height: 1.1; margin: 0 0 8px; }
+    .snap-label { color: var(--mn-accent); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 10px; }
 
     .quotes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 40px; }
     .quote { background: var(--mn-surface); border: 1px solid var(--mn-line); border-radius: 18px; padding: 32px; margin: 0; }
@@ -210,6 +218,15 @@
                     <div class="chart-card"><h3 id="t-co2">CO2 emissions excl. LULUCF (Mt CO2e)</h3><canvas id="c-co2" aria-label="Line chart of world CO2 emissions" role="img"></canvas><p class="src" id="s-co2">Loading…</p></div>
                 </div>
                 <p style="margin-top: 28px"><a class="pill pill-ghost" href="data-analytics.html">Open the full dashboard</a></p>
+            </div>
+        </section>
+
+        <section id="world-now">
+            <div class="wrap">
+                <p class="eyebrow">Snapshot insights</p>
+                <h2>The world right now</h2>
+                <p class="lead">Five numbers that describe the world today — each one dated, sourced, and linked to the data behind it. Snapshots are captured and re-verified at each site update; they are not live feeds.</p>
+                <div class="cards insight-cards" id="insight-cards"></div>
             </div>
         </section>
 
@@ -384,7 +401,7 @@
                 wbNext();
             });
         }
-        function wb(code, key, pair, type) {
+        function wbDraw(code, key, pair, type) {
             return wbQueued('https://api.worldbank.org/v2/country/WLD/indicator/' + code + '?format=json&date=2000:2030&per_page=60')
                 .then(function (d) {
                     var rows = (d[1] || []).filter(function (x) { return x.value !== null; }).reverse();
@@ -392,8 +409,57 @@
                     draw('c-' + key, type || 'line', rows.map(function (x) { return x.date; }), rows.map(function (x) { return +x.value.toFixed(2); }), pair, key);
                     document.getElementById('t-' + key).textContent = rows[0].indicator.value;
                     document.getElementById('s-' + key).textContent = 'Source: World Bank, ' + code + ', ' + rows[0].date + '–' + rows[rows.length - 1].date;
-                })
-                .catch(function () { document.getElementById('s-' + key).textContent = 'World Bank data is unavailable right now.'; });
+                });
+        }
+        // Snapshot insights (data/homepage-insights.json): values captured and
+        // re-verified at each site update. They are snapshots, never live data,
+        // and every rendered card says so.
+        var INSIGHTS = null;
+        var insightsReady = fetch('data/homepage-insights.json')
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (j) { INSIGHTS = j; renderInsights(); return j; })
+            .catch(function () { return null; });
+        function snapLabel(f) {
+            return 'Snapshot · data as of ' + f.year + ' · ' + (INSIGHTS ? INSIGHTS.capturedLabel.en : '');
+        }
+        function renderInsights() {
+            var wrap = document.getElementById('insight-cards');
+            if (!wrap || !INSIGHTS || !INSIGHTS.cards) return;
+            INSIGHTS.cards.forEach(function (c) {
+                var a = document.createElement('article');
+                a.className = 'card insight-card';
+                var lab = document.createElement('p'); lab.className = 'snap-label'; lab.textContent = snapLabel(c);
+                var v = document.createElement('p'); v.className = 'snap-value'; v.textContent = c.display.en;
+                var t = document.createElement('p'); t.textContent = c.takeaway.en;
+                var s = document.createElement('p'); s.className = 'meta'; s.textContent = c.source.en;
+                var l = document.createElement('a'); l.className = 'more'; l.href = c.href; l.textContent = c.linkText.en + ' →';
+                a.appendChild(lab); a.appendChild(v); a.appendChild(t); a.appendChild(s); a.appendChild(l);
+                wrap.appendChild(a);
+            });
+        }
+        function showSnap(key) {
+            var f = INSIGHTS && INSIGHTS.fallback && INSIGHTS.fallback[key];
+            var src = document.getElementById('s-' + key);
+            if (!f) { src.textContent = 'World Bank data is unavailable right now.'; return; }
+            var canvas = document.getElementById('c-' + key);
+            canvas.style.display = 'none';
+            var box = document.createElement('div');
+            box.className = 'snap-card'; box.setAttribute('data-snapshot', key);
+            var lab = document.createElement('p'); lab.className = 'snap-label'; lab.textContent = snapLabel(f);
+            var v = document.createElement('p'); v.className = 'snap-value'; v.textContent = f.display.en;
+            var t = document.createElement('p'); t.className = 'snap-take'; t.textContent = f.takeaway.en;
+            var l = document.createElement('a'); l.className = 'more'; l.href = f.href; l.textContent = 'Explore on the dashboard →';
+            box.appendChild(lab); box.appendChild(v); box.appendChild(t); box.appendChild(l);
+            canvas.parentNode.appendChild(box);
+            src.textContent = f.source.en;
+        }
+        // Fallback chain per chart slot: live chart -> one alternate live
+        // indicator -> dated snapshot insight card (never labelled live).
+        var WB_ALT = { pov: 'SP.DYN.LE00.IN', acc: 'IT.NET.USER.ZS', agr: 'SN.ITK.DEFC.ZS', co2: 'EG.ELC.ACCS.ZS' };
+        function wb(code, key, pair, type) {
+            return wbDraw(code, key, pair, type)
+                .catch(function () { return wbDraw(WB_ALT[key], key, pair, type); })
+                .catch(function () { return insightsReady.then(function () { showSnap(key); }); });
         }
         wb('SI.POV.DDAY', 'pov', ['#FF7A1A', '#C2410C']);
         wb('FX.OWN.TOTL.ZS', 'acc', ['#60A5FA', '#2563EB'], 'bar');
