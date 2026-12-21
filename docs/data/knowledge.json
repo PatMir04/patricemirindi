@@ -1,6 +1,6 @@
 {
-"generated": "2026-12-15",
-"count": 316,
+"generated": "2026-12-21",
+"count": 318,
 "docs": [
 {
 "id": "article-0",
@@ -4450,6 +4450,44 @@
 "ingénierie des données"
 ],
 "text": "Un pipeline idempotent produit le même résultat quel que soit le nombre de relances du même chargement — une reprise, un rattrapage ou une relance manuelle ne créent donc ni doublons ni doubles comptages. Quatre motifs font l'essentiel du travail. (1) Chargez par partition, pas par ajout : rattachez chaque exécution à une date métier ou à un lot, et écrasez cette partition (INSERT OVERWRITE, ou replaceWhere de Delta Lake sur la colonne de partition) au lieu d'y ajouter des lignes — relancer réécrit simplement la même tranche. (2) Quand les lignes arrivent une à une, faites un upsert sur la clé métier avec MERGE : correspondance sur la clé naturelle, mise à jour si la ligne a changé, insertion si elle est nouvelle — la même ligne source peut arriver plusieurs fois et n'exister qu'une fois. (3) Dédupliquez explicitement avant d'écrire — ROW_NUMBER() sur la clé métier, ordonné par l'horodatage de mise à jour le plus récent, en gardant la ligne 1 — car les sources renvoient effectivement des enregistrements. (4) Publiez de façon atomique : déposez et nettoyez dans une zone de transit, vérifiez les nombres de lignes et les clés, puis seulement ensuite basculez ou fusionnez vers la table que lisent les utilisateurs — une exécution échouée laisse donc la dernière bonne version intacte, jamais une table à moitié chargée. Deux habitudes en appui : conservez un point de contrôle ou un filigrane de ce qui a déjà été traité, pour que les chargements incrémentaux reprennent au lieu de recommencer, et faites arriver les données tardives dans leur propre partition de date métier plutôt que dans celle du jour, pour que l'historique reste juste. Avant de planifier, passez cette liste de contrôle : relancez le chargement de la veille sur une copie de test et comparez les nombres de lignes et les totaux par clé ; vérifiez que chaque table cible a une clé métier stable ; vérifiez que le filigrane n'avance qu'après une publication réussie. Patrice conçoit des pipelines de cette façon — des chargements idempotents et relançables en SQL, PySpark et Microsoft Fabric — dans les plateformes de données qu'il livre pour ses clients."
+},
+{
+"id": "faq-316",
+"type": "faq",
+"lang": "en",
+"title": "How do I keep the latest record per household in PySpark, and what happens with ties?",
+"url": "/skills-expertise.html",
+"tags": [
+"pyspark",
+"spark",
+"row_number",
+"rank",
+"window functions",
+"deduplication",
+"latest record",
+"data pipelines",
+"survey data"
+],
+"text": "Use a window ordered newest first and keep row 1. In PySpark: from pyspark.sql.window import Window; from pyspark.sql.functions import col, row_number, rank; w = Window.partitionBy(\"household_id\").orderBy(col(\"updated_at\").desc(), col(\"ingestion_id\").desc()); latest = (df.withColumn(\"rn\", row_number().over(w)).filter(col(\"rn\") == 1).drop(\"rn\")). Because the window is ordered by updated_at descending, row_number() = 1 IS the latest record for each household, and row_number() always assigns exactly one row per group: it numbers the rows 1, 2, 3 within each partition, with no shared numbers. The catch is ties. If two records for a household carry the same updated_at and the window orders by updated_at alone, row_number() still returns exactly one of them, but which one wins is non-deterministic and can change between runs. That is why the example adds a unique secondary key — ingestion_id, an event id, or any column that is unique per record — as the tie-breaker, so the winner is stable and repeatable. If ties should be kept or flagged instead of silently resolved, do not use row_number() for that step: rank() over a window ordered only by updated_at descending gives every tied record rank 1, so filtering on rank == 1 can return more than one row per household (rank leaves gaps after a tie — two records tied at 1 are followed by rank 3). dense_rank(), from the same pyspark.sql.functions module, also keeps ties but without gaps (1, 1, 2). To flag ties without keeping them, add a count over a window partitioned by household and timestamp, and review the households where that count is greater than 1 before you deduplicate. This latest-record pattern — deduplicating survey submissions, keeping the current version of each household or beneficiary record, and resolving ties deterministically instead of by luck — is core work in the PySpark and Microsoft Fabric data pipelines Patrice builds for programme and survey data, and it is part of the data-pipeline and survey-data consulting services he offers to clients."
+},
+{
+"id": "faq-317",
+"type": "faq",
+"lang": "fr",
+"title": "Comment conserver le dernier enregistrement par ménage dans PySpark, et que se passe-t-il en cas d’égalité ?",
+"url": "/skills-expertise.html",
+"tags": [
+"pyspark",
+"spark",
+"row_number",
+"rank",
+"fonctions de fenêtre",
+"déduplication",
+"dernier enregistrement",
+"pipelines de données",
+"données d’enquête"
+],
+"text": "Utilisez une fenêtre (window) triée du plus récent au plus ancien et conservez la ligne 1. En PySpark : from pyspark.sql.window import Window; from pyspark.sql.functions import col, row_number, rank; w = Window.partitionBy(\"household_id\").orderBy(col(\"updated_at\").desc(), col(\"ingestion_id\").desc()); latest = (df.withColumn(\"rn\", row_number().over(w)).filter(col(\"rn\") == 1).drop(\"rn\")). Comme la fenêtre est triée par updated_at en ordre décroissant, row_number() = 1 EST le dernier enregistrement de chaque ménage, et row_number() attribue toujours exactement une ligne par groupe : il numérote les lignes 1, 2, 3 dans chaque partition, sans numéro partagé. Le piège, ce sont les égalités. Si deux enregistrements d’un même ménage portent le même updated_at et que la fenêtre ne trie que par updated_at, row_number() n’en retient quand même qu’un seul, mais le gagnant est non déterministe et peut changer d’une exécution à l’autre. C’est pourquoi l’exemple ajoute une clé secondaire unique — ingestion_id, un identifiant d’événement, ou toute colonne unique par enregistrement — comme critère de départage, afin que le gagnant soit stable et reproductible. Si les égalités doivent être conservées ou signalées plutôt que résolues en silence, n’utilisez pas row_number() pour cette étape : rank() sur une fenêtre triée uniquement par updated_at décroissant donne le rang 1 à chaque enregistrement à égalité, donc un filtre sur rank == 1 peut retourner plus d’une ligne par ménage (rank laisse des trous après une égalité — deux enregistrements à égalité au rang 1 sont suivis du rang 3). dense_rank(), du même module pyspark.sql.functions, conserve aussi les égalités mais sans trous (1, 1, 2). Pour signaler les égalités sans les conserver, ajoutez un comptage (count) sur une fenêtre partitionnée par ménage et par horodatage, et examinez les ménages où ce comptage dépasse 1 avant de dédupliquer. Ce motif « dernier enregistrement » — dédupliquer des soumissions d’enquête, conserver la version courante de chaque ménage ou bénéficiaire, et départager les égalités de façon déterministe plutôt que par hasard — est au cœur des pipelines de données PySpark et Microsoft Fabric que Patrice construit pour les données de programmes et d’enquêtes, et il fait partie des services de conseil en pipelines de données et en données d’enquête qu’il offre à ses clients."
 }
 ]
 }
