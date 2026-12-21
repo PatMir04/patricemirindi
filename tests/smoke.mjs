@@ -88,7 +88,11 @@ async function main() {
     // Offline sandboxes stub third-party libraries, so their "not defined" errors are expected there
     const offlineNoise = m => OFFLINE && /\b(AOS|L|Plotly|d3) is not defined/.test(m);
     page.on('pageerror', e => { if (!offlineNoise(e.message)) errors.push(e.message); });
-    page.on('console', m => { if (m.type() === 'error' && !/favicon|Failed to load resource/.test(m.text()) && !offlineNoise(m.text())) errors.push(m.text()); });
+    // A World Bank answer that arrives without CORS headers shows in the console as a CORS error.
+    // The page already handles that (retries, fallback chart or "unavailable" note) and the data
+    // checks below report it with the World Bank's own status, so it is not a site JavaScript error.
+    const wbCors = m => /blocked by CORS policy/.test(m) && /api\.worldbank\.org/.test(m);
+    page.on('console', m => { if (m.type() === 'error' && !/favicon|Failed to load resource/.test(m.text()) && !offlineNoise(m.text()) && !wbCors(m.text())) errors.push(m.text()); });
     page.on('response', r => { if (r.status() >= 400 && r.url().startsWith(base)) bad.push(r.status() + ' ' + r.url()); });
     // World Bank calls, so a failed data check can say whether the API was slow, failing or fine
     const wbLog = [], wbStart = new Map();
@@ -100,9 +104,22 @@ async function main() {
       wbLog.push(`${wbName(r.url())} ${res ? res.status() : '?'} in ${Date.now() - wbStart.get(r)} ms`);
     });
     page.on('requestfailed', r => {
-      if (wbStart.has(r)) wbLog.push(`${wbName(r.url())} failed (${r.failure()?.errorText}) after ${Date.now() - wbStart.get(r)} ms`);
+      if (!wbStart.has(r)) return;
+      const entry = { text: `${wbName(r.url())} failed (${r.failure()?.errorText}) after ${Date.now() - wbStart.get(r)} ms` };
+      wbLog.push(entry);
+      // The browser hides the World Bank's answer when it lacks CORS headers, so ask again from
+      // Node (no CORS) and record what the server actually sends back.
+      if (LIVE && /ERR_FAILED/.test(r.failure()?.errorText || '')) {
+        entry.probe = fetch(r.url(), { headers: { origin: base } }).then(async res => {
+          const h = k => res.headers.get(k);
+          const body = (await res.text()).replace(/\s+/g, ' ').slice(0, 120);
+          entry.text += ` [server answered ${res.status} ${h('content-type') || ''}; cors=${h('access-control-allow-origin') || 'none'}; ` +
+            `cache=${h('x-cache') || h('cf-cache-status') || h('x-azure-ref') ? 'yes' : '?'} age=${h('age') || '-'}; body: ${body}]`;
+        }).catch(e => { entry.text += ` [server probe failed: ${e.message}]`; });
+      }
     });
-    page.wbReport = () => wbLog.length ? ' — World Bank calls: ' + wbLog.join('; ') : ' — no World Bank call finished';
+    page.wbReport = () => wbLog.length ? ' — World Bank calls: ' + wbLog.map(e => typeof e === 'string' ? e : e.text).join('; ') : ' — no World Bank call finished';
+    page.wbProbes = () => Promise.all(wbLog.map(e => e.probe).filter(Boolean));
     await page.goto(base + p, { waitUntil: 'load' });
     await page.waitForTimeout(800);
     return { page, errors, bad };
@@ -142,6 +159,9 @@ async function main() {
     await page.waitForFunction(ids => window.Chart && ids.every(id => Chart.getChart(id) ||
       /unavailable/.test(document.getElementById('s-' + id.slice(2))?.textContent || '')), CHART_IDS, { timeout: 150000 }).catch(() => {});
     const charts = await page.evaluate(ids => ids.map(id => !!(window.Chart && Chart.getChart(id))), CHART_IDS);
+    await page.wbProbes();
+    // Not a check: the page can fall back to another indicator, so log any World Bank call that failed.
+    if (/failed/.test(page.wbReport())) console.log('  note: home' + page.wbReport());
     check(charts.every(Boolean), `home: all four indicator charts render (${charts})` + (charts.every(Boolean) ? '' : page.wbReport()));
     const heroPill = await page.evaluate(() => {
       const el = document.querySelector('a.pill-accent');
@@ -181,6 +201,7 @@ async function main() {
       /error/.test(document.getElementById('dash-status')?.className || ''), null, { timeout: DASH_WAIT }).catch(() => {});
     const n0 = await page.evaluate(() => Chart.getChart('trend-chart')?.data.datasets.length || 0);
     const status0 = (await page.textContent('#dash-status') || '').trim();
+    await page.wbProbes();
     check(n0 >= 3, `dashboard: trend chart draws the default countries (${n0})` + (n0 >= 3 ? '' : ` — status: "${status0}"` + page.wbReport()));
     check(await page.locator('#dash-status').isHidden(), 'dashboard: loading message clears');
     await page.selectOption('#indicator', 'SP.DYN.LE00.IN');
@@ -191,6 +212,7 @@ async function main() {
       return title.includes('Life expectancy') && (s.hidden || /error/.test(s.className));
     }, null, { timeout: DASH_WAIT }).catch(() => {});
     check((await page.textContent('#chart-title')).includes('Life expectancy'), 'dashboard: indicator change updates the chart title');
+    await page.wbProbes();
     const status1 = await page.evaluate(() => { const s = document.getElementById('dash-status'); return s.hidden ? '' : s.textContent.trim(); });
     check(!status1, `dashboard: the new indicator's data loads` + (status1 ? ` — status: "${status1}"` + page.wbReport() : ''));
     check(page.url().includes('i=SP.DYN.LE00.IN'), 'dashboard: URL keeps the selected indicator');
