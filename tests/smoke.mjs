@@ -229,6 +229,12 @@ async function main() {
     check(/rice-mill-academy-data-coaching|Rice Mill Academy/i.test(JSON.stringify(aRice)), 'chatbot: Rice Mill Academy article is in the knowledge base');
     const aSql = await ask('Why is my SQL query with joins on large tables so slow?');
     check(/sql-query-optimisation/.test(JSON.stringify(aSql)), 'chatbot: SQL optimisation question finds the optimisation article');
+    const aSofi = await ask('Why is a healthy diet so expensive according to the latest UN hunger report?');
+    if (process.env.SHOW_ANSWERS) console.log('  sofi answer:', JSON.stringify(aSofi).slice(0, 600));
+    check(/sofi-2026-healthy-diet-cost/.test(JSON.stringify(aSofi)), 'chatbot: healthy-diet cost question finds the SOFI 2026 article');
+    const aSofiFr = await ask("Que dit le rapport 2026 de l'ONU sur la faim dans le monde ?");
+    if (process.env.SHOW_ANSWERS) console.log('  sofi fr answer:', JSON.stringify(aSofiFr).slice(0, 600));
+    check(aSofiFr.lang === 'fr' && /sofi-2026-healthy-diet-cost/.test(JSON.stringify(aSofiFr)), 'chatbot: French healthy-diet question finds the SOFI 2026 article in French');
     const a6 = await ask('How do I let viewers change a chart axis with field parameters in Power BI?');
     check(/field-parameters|NAMEOF/.test(JSON.stringify(a6)), 'chatbot: field parameters question finds the Power BI article');
     const a7 = await ask('What share of the world uses the internet in the latest World Bank data?');
