@@ -408,6 +408,7 @@
                     if (!rows.length) throw new Error('no data');
                     draw('c-' + key, type || 'line', rows.map(function (x) { return x.date; }), rows.map(function (x) { return +x.value.toFixed(2); }), pair, key);
                     document.getElementById('t-' + key).textContent = rows[0].indicator.value;
+                    document.getElementById('c-' + key).setAttribute('aria-label', 'Chart of ' + rows[0].indicator.value + ' (world)');
                     document.getElementById('s-' + key).textContent = 'Source: World Bank, ' + code + ', ' + rows[0].date + '–' + rows[rows.length - 1].date;
                 });
         }
