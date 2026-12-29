@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Les lakehouses dans Microsoft Fabric : tables Delta, fichiers et point de terminaison SQL | Patrice Mirindi</title>
+    <meta name="description" content="Un lakehouse Fabric est l&#x27;endroit où vivent réellement les données : des fichiers de toute sorte dans Fichiers, des tables Delta gérées dans Tables, et un point de terminaison SQL en lecture seule qui transforme ces tables en quelque chose qu&#x27;un analyste peut interroger — sur la même copie, sans étape d&#x27;export.">
+    <link rel="canonical" href="https://patricemirindi.com/blog/fabric-lakehouses.fr.html">
+    <link rel="alternate" hreflang="fr" href="https://patricemirindi.com/blog/fabric-lakehouses.fr.html">
+    <link rel="alternate" hreflang="en" href="https://patricemirindi.com/blog/fabric-lakehouses.html">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://patricemirindi.com/blog/fabric-lakehouses.fr.html">
+    <meta property="og:title" content="Les lakehouses dans Microsoft Fabric : tables Delta, fichiers et point de terminaison SQL">
+    <meta property="og:description" content="Un lakehouse Fabric est l&#x27;endroit où vivent réellement les données : des fichiers de toute sorte dans Fichiers, des tables Delta gérées dans Tables, et un point de terminaison SQL en lecture seule qui transforme ces tables en quelque chose qu&#x27;un analyste peut interroger — sur la même copie, sans étape d&#x27;export.">
+    <meta property="og:image" content="https://patricemirindi.com/assets/img/og-card.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="/assets/css/theme.css">
+    <link rel="stylesheet" href="/assets/css/article.css">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Les lakehouses dans Microsoft Fabric : tables Delta, fichiers et point de terminaison SQL", "datePublished": "2026-12-24", "inLanguage": "fr", "url": "https://patricemirindi.com/blog/fabric-lakehouses.fr.html", "description": "Un lakehouse Fabric est l'endroit où vivent réellement les données : des fichiers de toute sorte dans Fichiers, des tables Delta gérées dans Tables, et un point de terminaison SQL en lecture seule qui transforme ces tables en quelque chose qu'un analyste peut interroger — sur la même copie, sans étape d'export.", "author": {"@type": "Person", "name": "Patrice Mirindi", "url": "https://patricemirindi.com/"}}</script>
+    <script>try{var t=localStorage.getItem('pm-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+</head>
+<body class="article-page">
+    <nav class="navbar" aria-label="Main">
+        <div class="nav-container">
+            <div class="nav-logo"><a href="/">Patrice Mirindi</a></div>
+            <ul class="nav-menu">
+                <li class="nav-item"><a href="/about.html" class="nav-link">About</a></li>
+                <li class="nav-item"><a href="/work-experience.html" class="nav-link">Experience</a></li>
+                <li class="nav-item"><a href="/skills-expertise.html" class="nav-link">Skills</a></li>
+                <li class="nav-item"><a href="/key-projects.html" class="nav-link">Projects</a></li>
+                <li class="nav-item"><a href="/data-analytics.html" class="nav-link">Dashboard</a></li>
+                <li class="nav-item"><a href="/blog.html" class="nav-link active">Insights</a></li>
+                <li class="nav-item"><a href="/contact.html" class="nav-link nav-cta">Contact</a></li>
+                <li class="nav-item nav-theme-item"><button class="theme-toggle" type="button" aria-label="Switch to light theme"><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg></button></li>
+            </ul>
+            <button class="hamburger" type="button" aria-label="Open menu"><span class="bar"></span><span class="bar"></span><span class="bar"></span></button>
+        </div>
+    </nav>
+    <main class="article-wrap">
+        <article>
+            <p class="eyebrow"><a href="/blog.html?series=fabric">Microsoft Fabric et Power BI</a> · Microsoft Fabric · Lakehouse</p>
+            <h1>Les lakehouses dans Microsoft Fabric : tables Delta, fichiers et point de terminaison SQL</h1>
+            <p class="meta"><time datetime="2026-12-24">24 décembre 2026</time> · 11 min de lecture <a class="lang-switch" href="/blog/fabric-lakehouses.html" hreflang="en">Read in English</a></p>
+            <p class="standfirst">Un lakehouse Fabric est l&#x27;endroit où vivent réellement les données : des fichiers de toute sorte dans Fichiers, des tables Delta gérées dans Tables, et un point de terminaison SQL en lecture seule qui transforme ces tables en quelque chose qu&#x27;un analyste peut interroger — sur la même copie, sans étape d&#x27;export.</p>
+            <div class="prose">
+<p>La partie 2 a construit le conteneur — l'espace de travail, ses quatre rôles, et l'habitude d'un espace de travail par projet. Cet article porte sur ce qui va dedans : le lakehouse, l'élément qui contient les données elles-mêmes. Si l'espace de travail est le dossier partagé avec son propre verrou, le lakehouse est le classeur à l'intérieur — et c'est la pièce où la plupart des équipes de programme rencontrent Fabric concrètement pour la première fois, parce que c'est là qu'un export d'enquête cesse d'être un fichier sur l'ordinateur de quelqu'un et devient une table que toute une équipe peut interroger.</p>
+<h2 id="ce-quest-un-lakehouse">Ce qu'est un lakehouse</h2>
+<p>Un lakehouse dans Fabric combine l'évolutivité d'un lac de données avec les capacités d'interrogation d'un entrepôt : on y stocke des données structurées et non structurées en un seul endroit, on les gère avec Delta Lake, et on les analyse à la fois avec Apache Spark et SQL — sans déplacer les données entre les systèmes (<a href="https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-overview">Microsoft Learn</a>). Cette phrase est toute l'idée. Un lac permet de stocker n'importe quoi, à bas coût, dans n'importe quel format. Un entrepôt permet d'interroger des tables structurées en SQL. Un lakehouse fait les deux sur la même copie des données.</p>
+<p>La conséquence pratique est celle à laquelle cette série revient sans cesse. Dans l'ancien patchwork, les données d'enquête vivaient dans un système, la copie nettoyée dans un autre, et la copie de rapportage dans un troisième — et le débat de fin de mois portait sur la copie à jour. Dans un lakehouse, il y a une seule copie, stockée une fois dans OneLake au format ouvert Delta Lake, et les outils d'ingénierie, d'entrepôt, de science et de rapportage travaillent tous sur cette même copie au lieu d'en garder chacun une.</p>
+<p>Deux types de personnes se rencontrent dans un lakehouse, et c'est voulu. Les ingénieurs données travaillent dans des notebooks avec Spark — Python, Scala, SQL ou R — pour lire, transformer et écrire les données. Les analystes interrogent les mêmes tables en T-SQL, sans jamais ouvrir un notebook. Aucun des deux n'a besoin d'exporter quoi que ce soit pour l'autre.</p>
+<h2 id="deux-zones-tables-et-fichiers">Deux zones : Tables et Fichiers</h2>
+<p>Ouvrez un lakehouse et vous voyez deux dossiers de premier niveau, et la différence entre eux est la première chose à bien apprendre, car la plupart des confusions des débuts dans Fabric viennent de données placées au mauvais endroit.</p>
+<ul>
+<li><strong>Tables</strong> contient les tables Delta gérées. Une table Delta est un dossier de fichiers Parquet plus un journal de transactions — le <code>_delta_log</code> — qui enregistre chaque changement : quels fichiers ont été ajoutés, lesquels ont été retirés, quel est le schéma. Ce journal est ce qui donne les comportements d'entrepôt au-dessus du stockage en lac : transactions ACID, application du schéma, et voyage dans le temps — la possibilité d'interroger une table telle qu'elle était à une version antérieure.</li>
+<li><strong>Fichiers (Files)</strong> contient tout le reste : CSV bruts, JSON, images, PDF, fichiers Parquet qui n'ont pas été transformés en tables. Aucun schéma n'y est appliqué, et rien dans Fichiers n'est visible du point de terminaison SQL. Fichiers est le quai de chargement ; Tables est l'entrepôt organisé.</li>
+</ul>
+<p>Quand on place un fichier dans le dossier Tables, Fabric le valide automatiquement par rapport aux formats pris en charge — actuellement les tables Delta uniquement — extrait les métadonnées (noms de colonnes, types de données, compression, partitionnement) et enregistre la table dans le metastore, de sorte qu'on peut l'interroger immédiatement en Spark SQL ou en T-SQL, sans écrire de <code>CREATE TABLE</code> à la main (<a href="https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-overview">Microsoft Learn</a>).</p>
+<p>L'erreur classique du débutant est l'inverse : écrire des fichiers Delta dans un dossier Fichiers puis se demander pourquoi aucune table n'apparaît, ou déposer un CSV dans Tables puis se demander pourquoi SQL ne peut pas le voir. La règle est assez courte pour l'afficher au mur : <strong>si SQL doit le lire, ce doit être une table Delta dans Tables. Si c'est un fichier brut, il vit dans Fichiers jusqu'à sa conversion.</strong></p>
+<h2 id="le-point-de-terminaison-sql-une-vue-dentrepot-en-lecture-seule">Le point de terminaison SQL : une vue d'entrepôt, en lecture seule</h2>
+<p>La création d'un lakehouse génère automatiquement un point de terminaison d'analyse SQL — une surface T-SQL sur les tables Delta de Tables, sans entrepôt séparé à mettre en place (<a href="https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-overview">Microsoft Learn</a>). On s'y connecte depuis le portail Fabric, depuis SQL Server Management Studio ou depuis Power BI, et on interroge les tables en SQL familier.</p>
+<p>Trois limites comptent, et toutes les trois sont voulues :</p>
+<ol>
+<li><strong>Il est en lecture seule et ne prend pas en charge toute la surface T-SQL d'un entrepôt.</strong> On l'utilise pour l'exploration, le rapportage et les requêtes ponctuelles — pas pour réécrire des données. Si l'on doit modifier les données, on le fait via Spark, un pipeline ou un dataflow, et le point de terminaison voit le résultat.</li>
+<li><strong>Seules les tables Delta y apparaissent.</strong> Cela inclut les tables Delta atteintes via des raccourcis dans OneLake, visibles et interrogeables aux côtés des tables stockées localement. Les formats Parquet, CSV et autres ne peuvent pas être interrogés via ce point de terminaison — si vous ne voyez pas votre table, convertissez-la d'abord au format Delta.</li>
+<li><strong>Aucun modèle sémantique par défaut n'est plus créé automatiquement.</strong> Depuis septembre 2025, la création d'un lakehouse ne crée plus de modèle sémantique par défaut ; on crée le modèle soi-même quand on est prêt à produire des rapports sur les tables. C'est un petit changement avec un effet utile : le modèle est une décision délibérée, avec les définitions d'indicateurs écrites, plutôt que quelque chose apparu par accident.</li>
+</ol>
+<p>Le point de terminaison est aussi l'endroit où les rôles d'espace de travail de la partie 2 se manifestent concrètement. Une Visionneuse de l'espace de travail peut se connecter au point de terminaison SQL et lire les données du lakehouse en T-SQL — lecture seule ne veut pas dire aveugle, comme la partie 2 l'a averti. Si les données elles-mêmes doivent être restreintes, c'est la gouvernance, dans la partie 10, pas un rôle d'espace de travail.</p>
+<h2 id="comment-les-donnees-entrent">Comment les données entrent</h2>
+<p>Il n'y a pas une seule bonne façon de charger un lakehouse ; le choix dépend de la source, du volume et de la personne qui fait le travail. Les options documentées par Fabric sont : les notebooks (code Spark), les pipelines (l'activité de copie et d'autres outils d'intégration), les Dataflows Gen2 (préparation low-code et visuelle), et les raccourcis dans OneLake — des références en direct et en lecture seule vers des données qui vivent ailleurs, y compris chez d'autres locataires, sans les copier (<a href="https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-overview">Microsoft Learn</a>).</p>
+<p>Pour une petite équipe de programme, l'ordre de démarrage honnête est : d'abord téléverser un fichier à la main, puis automatiser le chemin qui fait mal. Chargez un petit CSV que vous connaissez déjà dans Fichiers, convertissez-le en table Delta dans Tables, et interrogez-le via le point de terminaison SQL. Une fois cette boucle en place — modifiez une valeur dans la source, rechargez, regardez la requête suivre — placez ensuite un pipeline ou un dataflow devant, sur une planification, pour que la boucle tourne sans vous.</p>
+<h2 id="organiser-les-tables-bronze-argent-or">Organiser les tables : bronze, argent, or</h2>
+<p>Un lakehouse avec une table est une démonstration. Un lakehouse avec quarante tables est un projet, et il lui faut un schéma d'organisation avant l'arrivée de la quarantième table. Le schéma utilisé par le tutoriel de bout en bout de Fabric lui-même est l'architecture médaillon : <strong>bronze</strong> pour les données brutes telles qu'elles sont arrivées, <strong>argent</strong> pour les données validées et dédupliquées, et <strong>or</strong> pour les données très raffinées, prêtes pour le métier (<a href="https://learn.microsoft.com/en-us/fabric/data-engineering/tutorial-lakehouse-introduction">Microsoft Learn</a>).</p>
+<p>En termes de programme : bronze est l'export d'enquête exactement tel qu'il est arrivé, avec ses défauts — jamais modifié sur place, pour qu'on puisse toujours tout redériver à partir de lui. Argent est la même donnée nettoyée : doublons supprimés, codes standardisés, dates analysées, une ligne par répondant. Or est les tables que le rapport lit réellement : une ligne par indicateur par région par période, avec la définition de l'indicateur appliquée. Chaque couche est une table Delta dans le même lakehouse, et chaque couche est dérivée de la précédente — de sorte que, quand un chiffre est contesté, on peut le remonter, couche par couche, jusqu'au fichier brut.</p>
+<p>Il ne faut pas trois lakehouses pour cela. Un lakehouse, avec les couches sous forme de tables (ou de dossiers et de schémas à l'intérieur), est la version pour petite équipe. Ce qui compte, c'est la discipline : bronze n'est jamais modifié, argent n'est jamais utilisé directement pour le rapportage, et or est la seule couche que le modèle sémantique lit.</p>
+<h2 id="lakehouse-ou-entrepot">Lakehouse ou entrepôt ?</h2>
+<p>La partie 4 traitera cette question proprement, mais la version courte appartient ici, car elle décide si un lakehouse est même le bon élément. Les deux partagent le même moteur SQL et stockent les données au format Delta sur OneLake. Les différences tiennent aux outils préférés, aux types de données et aux types de charge de travail (<a href="https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-overview">Microsoft Learn</a>) :</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Lakehouse</th>
+<th>Entrepôt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Outil de développement principal</strong></td>
+<td>Apache Spark (Python, Scala, SQL, R)</td>
+<td>T-SQL</td>
+</tr>
+<tr>
+<td><strong>Types de données</strong></td>
+<td>Structurées et non structurées</td>
+<td>Structurées</td>
+</tr>
+<tr>
+<td><strong>Transactions multi-tables</strong></td>
+<td>Non</td>
+<td>Oui</td>
+</tr>
+<tr>
+<td><strong>Idéal pour</strong></td>
+<td>Ingénierie des données, science des données, architectures médaillon</td>
+<td>Rapportage BI, modélisation dimensionnelle, équipes SQL d'abord</td>
+</tr>
+</tbody>
+</table>
+<p>On peut utiliser les deux dans le même espace de travail — par exemple, charger et transformer les données dans un lakehouse avec Spark, puis exposer les jeux de données nettoyés à un entrepôt pour le rapportage SQL. Pour une équipe de programme qui débute, le lakehouse est généralement le premier bon élément : les données arrivent désordonnées, en fichiers, et Spark plus le point de terminaison SQL couvrent à la fois le nettoyage et l'interrogation.</p>
+<h2 id="essayez-vous-meme-un-lakehouse-en-un-apres-midi">Essayez vous-même : un lakehouse en un après-midi</h2>
+<p>Dans l'espace de travail d'essai de la partie 2, avec un petit extrait de programme que vous connaissez déjà — une table d'indicateurs, une liste d'activités :</p>
+<ol>
+<li><strong>Créez un lakehouse.</strong> Dans l'espace de travail, Nouvel élément, puis Lakehouse. Donnez-lui un nom de projet simple, comme <code>programme-indicators</code>.</li>
+<li><strong>Téléversez le fichier brut dans Fichiers.</strong> Prenez le petit CSV et téléversez-le dans la zone Fichiers. C'est votre bronze : ne le modifiez pas.</li>
+<li><strong>Chargez-le dans une table.</strong> Dans l'explorateur du lakehouse, utilisez Charger vers les tables pour transformer le CSV en table Delta dans Tables. Ouvrez le point de terminaison SQL et exécutez un <code>SELECT</code> rapide avec un comptage et quelques regroupements. Si les comptages correspondent au fichier, la plomberie fonctionne.</li>
+<li><strong>Nettoyez-le dans une deuxième table.</strong> Dans un notebook, ou avec un dataflow, lisez la table bronze, supprimez les doublons, standardisez les codes, et écrivez le résultat comme table argent. Interrogez les deux tables via le point de terminaison et comparez les nombres de lignes — la différence est le nettoyage, rendu visible.</li>
+<li><strong>Construisez la table or et le modèle.</strong> Agrégez la table argent en une ligne par indicateur par région par période, puis créez un modèle sémantique sur la table or uniquement, en écrivant la définition de chaque mesure au fur et à mesure.</li>
+<li><strong>Construisez une page de rapport à partir du modèle.</strong> Un graphique qui répond à une question, comme la progression par rapport à la cible par région. Puis modifiez une valeur dans le fichier source, rechargez les couches, et regardez le rapport suivre.</li>
+</ol>
+<h2 id="cinq-conseils-avant-de-charger-quoi-que-ce-soit-de-serieux">Cinq conseils avant de charger quoi que ce soit de sérieux</h2>
+<ol>
+<li><strong>Bronze est en lecture seule, toujours.</strong> Le fichier brut tel qu'il est arrivé est votre preuve. Si vous le modifiez, vous ne pourrez plus jamais prouver ce que l'original disait — et dans le rapportage de programme, cette preuve est le produit.</li>
+<li><strong>Si SQL ne peut pas le voir, vérifiez où il vit.</strong> Un fichier dans Fichiers est invisible pour le point de terminaison, et un fichier non Delta dans Tables l'est aussi. Convertissez-le en Delta, dans Tables, et il apparaît.</li>
+<li><strong>Nommez les tables par couche et par sujet, pas par date.</strong> <code>silver_survey_responses</code>, et non <code>survey_final_v2</code>. Un nom de table est de la documentation, et la personne suivante lit la liste des tables avant toute autre chose.</li>
+<li><strong>Gardez à l'esprit le problème des petits fichiers.</strong> Les tables Delta accumulent de petits fichiers au fur et à mesure des ajouts ; la maintenance du lakehouse dans Fabric peut les réécrire (OPTIMIZE) et supprimer les fichiers dont on n'a plus besoin (VACUUM), et un pipeline peut exécuter cette maintenance selon une planification. Vous n'en avez pas besoin le premier jour — mais sachez que cela existe avant le dixième chargement, pas après le centième.</li>
+<li><strong>Ne produisez pas de rapports à partir d'argent.</strong> Le rapport lit or, or est dérivé d'argent, argent de bronze. Le jour où quelqu'un construit un tableau de bord directement sur une table à moitié nettoyée est le jour où deux rapports se contredisent sans que personne puisse dire pourquoi.</li>
+</ol>
+<p>Un lakehouse n'est pas une base de données vers laquelle on migre ; c'est un endroit où les fichiers deviennent des tables, et les tables deviennent des réponses, sur la même copie des données. Si les deux zones sont bonnes et les couches honnêtes, le reste de la série — pipelines, dataflows, notebooks, modèles sémantiques — a une base solide sur laquelle s'appuyer.</p>
+<p>Dans la partie 4, la question que cet article a différée : <strong>lakehouse ou entrepôt ?</strong> — comment choisir, et quand utiliser les deux.</p>
+            </div>
+            
+            <section class="sources"><h2>Sources</h2><ol><li><a href="https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-overview" rel="noopener" target="_blank">What is a lakehouse? - Microsoft Fabric</a> — Microsoft Learn</li><li><a href="https://learn.microsoft.com/en-us/fabric/data-engineering/tutorial-lakehouse-introduction" rel="noopener" target="_blank">Lakehouse end-to-end scenario: overview and architecture</a> — Microsoft Learn</li></ol></section>
+            <section class="author">
+                <img src="/assets/img/patricemirindi-640.jpg" width="72" height="72" alt="">
+                <div><h2>À propos de l'auteur</h2><p>Patrice Mirindi est analyste de données et économiste du développement bilingue, basé à Ottawa. Il conçoit des tableaux de bord, des flux de données et des analyses d'impact pour le secteur public, les organismes sans but lucratif et le développement international.</p>
+                <a class="pill pill-accent" href="/contact.html">Discutons de votre projet</a></div>
+            </section>
+            <p><a class="back" href="/blog.html">← Tous les articles</a></p>
+        </article>
+    </main>
+    <footer class="footer"><div class="container"><div class="footer-bottom"><p>&copy; Patrice Mirindi · Ottawa, ON · <a href="/blog/feed.xml">RSS</a></p></div></div></footer>
+    <script src="/assets/js/main.js"></script>
+    <script src="/assets/js/knowledge-chat.js" defer></script>
+</body>
+</html>

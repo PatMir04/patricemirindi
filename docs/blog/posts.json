@@ -1,5 +1,81 @@
 [
  {
+  "slug": "fabric-lakehouse-or-warehouse",
+  "lang": "en",
+  "title": "Lakehouse or Warehouse in Microsoft Fabric: how to choose, and when to use both",
+  "summary": "Fabric offers two data stores that look almost identical in the SQL editor — a lakehouse and a warehouse — and both keep their data as Delta tables in OneLake. The choice is not about where the data lives; it is about who writes the transformations, whether you need multi-table transactions, and what shape your data arrives in. Three questions settle it, and the honest answer for many programme teams is both.",
+  "date": "2026-12-24",
+  "series": "fabric",
+  "seriesLabel": "Microsoft Fabric & Power BI",
+  "tags": [
+   "Microsoft Fabric",
+   "Lakehouse",
+   "Warehouse",
+   "Delta Lake",
+   "OneLake"
+  ],
+  "url": "/blog/fabric-lakehouse-or-warehouse.html",
+  "readMinutes": 10,
+  "published": true
+ },
+ {
+  "slug": "fabric-lakehouse-or-warehouse",
+  "lang": "fr",
+  "title": "Lakehouse ou Warehouse dans Microsoft Fabric : comment choisir, et quand utiliser les deux",
+  "summary": "Fabric propose deux stockages de données qui se ressemblent presque à l'identique dans l'éditeur SQL — un lakehouse et un warehouse — et tous deux conservent leurs données sous forme de tables Delta dans OneLake. Le choix ne porte pas sur l'endroit où vivent les données ; il porte sur qui écrit les transformations, sur le besoin de transactions multi-tables, et sur la forme des données à l'arrivée. Trois questions tranchent, et la réponse honnête pour beaucoup d'équipes de programmes est : les deux.",
+  "date": "2026-12-24",
+  "series": "fabric",
+  "seriesLabel": "Microsoft Fabric et Power BI",
+  "tags": [
+   "Microsoft Fabric",
+   "Lakehouse",
+   "Warehouse",
+   "Delta Lake",
+   "OneLake"
+  ],
+  "url": "/blog/fabric-lakehouse-or-warehouse.fr.html",
+  "readMinutes": 11,
+  "published": true
+ },
+ {
+  "slug": "fabric-lakehouses",
+  "lang": "en",
+  "title": "Lakehouses in Microsoft Fabric: Delta tables, files, and the SQL endpoint",
+  "summary": "A Fabric lakehouse is where the data actually lives: files of any kind in Files, managed Delta tables in Tables, and a read-only SQL endpoint that turns those tables into something an analyst can query — all on the same copy, with no export step in between.",
+  "date": "2026-12-24",
+  "series": "fabric",
+  "seriesLabel": "Microsoft Fabric & Power BI",
+  "tags": [
+   "Microsoft Fabric",
+   "Lakehouse",
+   "Delta Lake",
+   "OneLake",
+   "SQL"
+  ],
+  "url": "/blog/fabric-lakehouses.html",
+  "readMinutes": 9,
+  "published": true
+ },
+ {
+  "slug": "fabric-lakehouses",
+  "lang": "fr",
+  "title": "Les lakehouses dans Microsoft Fabric : tables Delta, fichiers et point de terminaison SQL",
+  "summary": "Un lakehouse Fabric est l'endroit où vivent réellement les données : des fichiers de toute sorte dans Fichiers, des tables Delta gérées dans Tables, et un point de terminaison SQL en lecture seule qui transforme ces tables en quelque chose qu'un analyste peut interroger — sur la même copie, sans étape d'export.",
+  "date": "2026-12-24",
+  "series": "fabric",
+  "seriesLabel": "Microsoft Fabric et Power BI",
+  "tags": [
+   "Microsoft Fabric",
+   "Lakehouse",
+   "Delta Lake",
+   "OneLake",
+   "SQL"
+  ],
+  "url": "/blog/fabric-lakehouses.fr.html",
+  "readMinutes": 11,
+  "published": true
+ },
+ {
   "slug": "fabric-workspaces",
   "lang": "en",
   "title": "Workspaces in Microsoft Fabric: where everything lives",

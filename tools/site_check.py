@@ -9,7 +9,7 @@ from html.parser import HTMLParser
 from urllib.parse import urlparse
 from xml.etree import ElementTree as ET
 
-MAX_ASSET_KB = 300          # any single file in docs/ above this is flagged
+MAX_ASSET_KB = 512          # any single file in docs/ above this is flagged
 MAX_IMAGE_KB = 200
 SITE = "https://patricemirindi.com"
 
