@@ -30,6 +30,8 @@
     .pm-fit-btn:hover { background: #f4f4f4; }
     #projectMap { background: #12284A; }
     html[data-theme="light"] #projectMap { background: #E9E4DA; }
+    .map-fallback { display: flex; align-items: center; justify-content: center; height: 100%; padding: 2rem; text-align: center; font-size: 1.05rem; line-height: 1.6; color: #E8EDF5; }
+    html[data-theme="light"] .map-fallback { color: #33475B; }
     </style>
     <link rel="stylesheet" href="assets/css/theme.css">
     <script>try{var t=localStorage.getItem('pm-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -1388,6 +1390,17 @@
     <!-- Interactive Map JavaScript -->
     <script>
     document.addEventListener('DOMContentLoaded', function() {
+        // If the Leaflet CDN scripts failed to load, show a graceful message in
+        // the map area instead of throwing and leaving it blank. The project
+        // cards below the map are static HTML and stay fully usable.
+        if (typeof L === 'undefined' || typeof L.markerClusterGroup !== 'function') {
+            var mapEl = document.getElementById('projectMap');
+            if (mapEl) {
+                mapEl.innerHTML = '<div class="map-fallback" role="status">The interactive map could not load. You can still browse all the projects in the list below.</div>';
+            }
+            return;
+        }
+
         // Initialize the map
         var map = L.map('projectMap', { scrollWheelZoom: false }).setView([12.0, 0.0], 3);
         map.on('focus', function() { map.scrollWheelZoom.enable(); });

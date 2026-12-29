@@ -397,6 +397,26 @@ async function main() {
     }
   }
 
+  // 7. Projects map fallback: if the Leaflet CDN scripts fail to load, the map
+  // area must show a graceful message instead of throwing, and the static
+  // project cards below the map must stay usable.
+  console.log('• projects map fallback');
+  {
+    const page = await context.newPage();
+    const errs = [];
+    page.on('pageerror', e => errs.push(e.message));
+    await page.route('https://unpkg.com/**', r => r.abort());
+    await page.goto(base + '/key-projects.html', { waitUntil: 'load' });
+    await page.waitForTimeout(800);
+    check(await page.locator('.map-fallback').isVisible().catch(() => false),
+      'projects map: fallback message shows when the Leaflet CDN fails to load');
+    check(!errs.some(m => /\bL is not defined/.test(m)),
+      `projects map: no "L is not defined" error when the Leaflet CDN fails: ${errs.join(' | ')}`);
+    check(await page.locator('.project-card').first().isVisible().catch(() => false),
+      'projects map: project cards still render when the Leaflet CDN fails to load');
+    await page.close();
+  }
+
   await browser.close();
   if (srv) srv.close();
   console.log(`\n${passed} checks passed, ${failures.length} failed`);
