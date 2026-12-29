@@ -115,7 +115,7 @@
     if (v === null || v === undefined || isNaN(v)) return '—';
     var a = Math.abs(v);
     if (unit === 'people') return a >= 1e9 ? (v / 1e9).toFixed(2) + ' bn' : a >= 1e6 ? (v / 1e6).toFixed(1) + ' m' : Math.round(v).toLocaleString('en-CA');
-    if (unit === 'US$') return '$' + Math.round(v).toLocaleString('en-CA');
+    if (unit === 'US$') return a >= 1e9 ? '$' + (v / 1e9).toFixed(2) + ' bn' : a >= 1e6 ? '$' + (v / 1e6).toFixed(1) + ' m' : '$' + Math.round(v).toLocaleString('en-CA');
     if (unit === 'kg/ha') return Math.round(v).toLocaleString('en-CA');
     return (a >= 100 ? v.toFixed(0) : v.toFixed(1));
   }

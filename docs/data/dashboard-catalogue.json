@@ -1,5 +1,5 @@
 {
-  "_about": "Dashboard catalogue for patricemirindi.com/data-analytics.html — the single source of truth for the indicators and countries the dashboard offers. dashboard.js loads this file at startup. Indicator entries are [World Bank code, label, unit] grouped as in the dashboard's dropdown; country entries are [ISO3/aggregate code, name, region group]. Counts: 15 indicators, 32 countries/entities. Verified against the live dashboard and the World Bank API on 2026-11-20.",
+  "_about": "Dashboard catalogue for patricemirindi.com/data-analytics.html — the single source of truth for the indicators and countries the dashboard offers. dashboard.js loads this file at startup. Indicator entries are [World Bank code, label, unit] grouped as in the dashboard's dropdown; country entries are [ISO3/aggregate code, name, region group]. Counts: 18 indicators, 32 countries/entities. Verified against the live dashboard and the World Bank API on 2026-12-29.",
   "indicators": [
     {
       "group": "Economy",
@@ -28,6 +28,11 @@
           "SL.UEM.TOTL.ZS",
           "Unemployment (% of labour force, ILO estimate)",
           "%"
+        ],
+        [
+          "BX.TRF.PWKR.CD.DT",
+          "Personal remittances, received (current US$)",
+          "US$"
         ]
       ]
     },
@@ -73,6 +78,16 @@
           "SP.POP.TOTL",
           "Population, total",
           "people"
+        ],
+        [
+          "SH.DYN.MORT",
+          "Mortality rate, under-5 (per 1,000 live births)",
+          "per 1,000 live births"
+        ],
+        [
+          "SG.GEN.PARL.ZS",
+          "Seats held by women in national parliaments (%)",
+          "%"
         ]
       ]
     },
