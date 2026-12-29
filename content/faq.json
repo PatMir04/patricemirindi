@@ -915,5 +915,95 @@
    "données d’enquête"
   ],
   "a": "Utilisez une fenêtre (window) triée du plus récent au plus ancien et conservez la ligne 1. En PySpark : from pyspark.sql.window import Window; from pyspark.sql.functions import col, row_number, rank; w = Window.partitionBy(\"household_id\").orderBy(col(\"updated_at\").desc(), col(\"ingestion_id\").desc()); latest = (df.withColumn(\"rn\", row_number().over(w)).filter(col(\"rn\") == 1).drop(\"rn\")). Comme la fenêtre est triée par updated_at en ordre décroissant, row_number() = 1 EST le dernier enregistrement de chaque ménage, et row_number() attribue toujours exactement une ligne par groupe : il numérote les lignes 1, 2, 3 dans chaque partition, sans numéro partagé. Le piège, ce sont les égalités. Si deux enregistrements d’un même ménage portent le même updated_at et que la fenêtre ne trie que par updated_at, row_number() n’en retient quand même qu’un seul, mais le gagnant est non déterministe et peut changer d’une exécution à l’autre. C’est pourquoi l’exemple ajoute une clé secondaire unique — ingestion_id, un identifiant d’événement, ou toute colonne unique par enregistrement — comme critère de départage, afin que le gagnant soit stable et reproductible. Si les égalités doivent être conservées ou signalées plutôt que résolues en silence, n’utilisez pas row_number() pour cette étape : rank() sur une fenêtre triée uniquement par updated_at décroissant donne le rang 1 à chaque enregistrement à égalité, donc un filtre sur rank == 1 peut retourner plus d’une ligne par ménage (rank laisse des trous après une égalité — deux enregistrements à égalité au rang 1 sont suivis du rang 3). dense_rank(), du même module pyspark.sql.functions, conserve aussi les égalités mais sans trous (1, 1, 2). Pour signaler les égalités sans les conserver, ajoutez un comptage (count) sur une fenêtre partitionnée par ménage et par horodatage, et examinez les ménages où ce comptage dépasse 1 avant de dédupliquer. Ce motif « dernier enregistrement » — dédupliquer des soumissions d’enquête, conserver la version courante de chaque ménage ou bénéficiaire, et départager les égalités de façon déterministe plutôt que par hasard — est au cœur des pipelines de données PySpark et Microsoft Fabric que Patrice construit pour les données de programmes et d’enquêtes, et il fait partie des services de conseil en pipelines de données et en données d’enquête qu’il offre à ses clients."
+ },
+ {
+  "lang": "en",
+  "q": "In Power BI, when should a calculation be done in Power Query (M) versus DAX?",
+  "url": "/skills-expertise.html",
+  "tags": [
+   "power bi",
+   "power query",
+   "m language",
+   "dax",
+   "measures",
+   "data modelling",
+   "refresh",
+   "filter context"
+  ],
+  "a": "The dividing line is when the calculation runs. Power Query (M) runs once, at refresh: use it to clean and shape the data — set data types, merge and append tables, build keys, remove duplicates — and for static row-level attributes that people slice by, such as an age band or a region label. Its results are materialised (stored) in the model, so each column costs memory: high-cardinality columns such as timestamps or free text inflate model size and slow refresh down. Power Query also cannot react to slicers or filter context — a value computed there is fixed until the next refresh. DAX measures are the opposite: they are evaluated at query time, in the filter context of the visual, and store nothing per row. Use a measure for anything that must change when a user filters — totals, ratios and percentages (margin %, % of total), running totals, and time intelligence such as YTD or year-over-year. DAX calculated columns sit in between: row context, computed at refresh and stored, so prefer building the same column in Power Query when you can, and never use a calculated column as a substitute for a measure when the value must respond to filters. Getting this refresh-time versus query-time split right is the core modelling decision in the Power BI and Microsoft Fabric reports Patrice builds for clients."
+ },
+ {
+  "lang": "fr",
+  "q": "Dans Power BI, quand faut-il faire un calcul dans Power Query (M) plutôt qu’en DAX ?",
+  "url": "/skills-expertise.html",
+  "tags": [
+   "power bi",
+   "power query",
+   "langage m",
+   "dax",
+   "mesures",
+   "modélisation des données",
+   "actualisation",
+   "contexte de filtre"
+  ],
+  "a": "La ligne de partage, c’est le moment où le calcul s’exécute. Power Query (M) s’exécute une seule fois, à l’actualisation : utilisez-le pour nettoyer et préparer les données — définir les types, fusionner et ajouter des tables, construire des clés, supprimer les doublons — et pour les attributs statiques au niveau de la ligne que les utilisateurs utilisent comme filtres, comme une tranche d’âge ou un libellé de région. Ses résultats sont matérialisés (stockés) dans le modèle : chaque colonne coûte de la mémoire, et les colonnes à forte cardinalité, comme les horodatages ou le texte libre, gonflent la taille du modèle et ralentissent l’actualisation. Power Query ne peut pas non plus réagir aux segments ni au contexte de filtre — une valeur calculée là reste fixe jusqu’à l’actualisation suivante. Les mesures DAX font l’inverse : évaluées au moment de la requête, dans le contexte de filtre du visuel, elles ne stockent rien par ligne. Utilisez une mesure pour tout ce qui doit changer quand l’utilisateur filtre — totaux, ratios et pourcentages (% de marge, % du total), totaux cumulatifs et intelligence temporelle comme le cumul annuel ou la variation d’une année à l’autre. Les colonnes calculées DAX sont entre les deux : contexte de ligne, calculées à l’actualisation et stockées — préférez donc Power Query pour la même colonne quand c’est possible, et ne remplacez jamais une mesure par une colonne calculée quand la valeur doit répondre aux filtres. Bien trancher entre temps d’actualisation et temps de requête est la décision de modélisation centrale dans les rapports Power BI et Microsoft Fabric que Patrice construit pour ses clients."
+ },
+ {
+  "lang": "en",
+  "q": "Why doesn’t my Power Query column change when I use a slicer in Power BI?",
+  "url": "/skills-expertise.html",
+  "tags": [
+   "power bi",
+   "power query",
+   "slicers",
+   "filter context",
+   "dax measures",
+   "calculated columns"
+  ],
+  "a": "Because Power Query runs at refresh, before any report filter exists. The column is computed once, stored in the model, and a slicer can only filter the rows — it can never recompute the values in them. A DAX calculated column has the same limit: row context at refresh, stored, fixed afterwards. If the value must respond to slicers, write it as a DAX measure instead: measures are evaluated at query time in the filter context of the visual, so the same measure shows a different, correct result for every slicer selection. Keep Power Query (or a calculated column) for what it is good at — labels, categories and other row-level attributes that users slice by, such as an age band or a region label — and put the numbers that must react to filtering into measures. This is one of the first things Patrice checks when reviewing a Power BI model: numbers baked in at refresh that should have been measures."
+ },
+ {
+  "lang": "fr",
+  "q": "Pourquoi ma colonne Power Query ne change-t-elle pas quand j’utilise un segment dans Power BI ?",
+  "url": "/skills-expertise.html",
+  "tags": [
+   "power bi",
+   "power query",
+   "segments",
+   "contexte de filtre",
+   "mesures dax",
+   "colonnes calculées"
+  ],
+  "a": "Parce que Power Query s’exécute à l’actualisation, avant qu’aucun filtre du rapport n’existe. La colonne est calculée une fois, stockée dans le modèle, et un segment ne peut que filtrer les lignes — il ne peut jamais recalculer les valeurs qu’elles contiennent. Une colonne calculée DAX a la même limite : contexte de ligne à l’actualisation, stockée, fixe ensuite. Si la valeur doit répondre aux segments, écrivez-la plutôt comme mesure DAX : les mesures sont évaluées au moment de la requête, dans le contexte de filtre du visuel, donc la même mesure donne un résultat différent et correct pour chaque sélection. Gardez Power Query (ou une colonne calculée) pour ce qu’il fait bien — les libellés, catégories et autres attributs au niveau de la ligne qui servent de filtres, comme une tranche d’âge ou un libellé de région — et mettez les nombres qui doivent réagir aux filtres dans des mesures. C’est l’un des premiers points que Patrice vérifie en révisant un modèle Power BI : des nombres figés à l’actualisation qui auraient dû être des mesures."
+ },
+ {
+  "lang": "en",
+  "q": "What are the common mistakes when choosing between Power Query and DAX in Power BI?",
+  "url": "/skills-expertise.html",
+  "tags": [
+   "power bi",
+   "power query",
+   "dax",
+   "anti-patterns",
+   "data modelling",
+   "model size",
+   "average of averages"
+  ],
+  "a": "Three anti-patterns come up again and again. First, baking a filtered total into a Power Query column — for example adding each region’s total sales as a column at refresh. It looks convenient, but the value is frozen: under a slicer it no longer matches the rows on screen, so percentages and comparisons quietly go wrong. The fix is a DAX measure, which recomputes in filter context. Second, averaging a pre-aggregated column: if each row already holds an average (say, average sales per day), a plain AVERAGE over that column is an average of averages and is wrong whenever the groups differ in size — store the underlying sum and count instead and divide in a measure. Third, high-cardinality calculated columns: a DAX column that produces nearly one distinct value per row (timestamps, concatenated text, precise ratios) is materialised in the model and bloats its size and refresh time; keep such values as measures, which store nothing, or round and band them in Power Query. Patrice’s Fabric and Power BI articles on this site walk through the modelling habits behind these fixes."
+ },
+ {
+  "lang": "fr",
+  "q": "Quelles sont les erreurs courantes quand on choisit entre Power Query et DAX dans Power BI ?",
+  "url": "/skills-expertise.html",
+  "tags": [
+   "power bi",
+   "power query",
+   "dax",
+   "anti-modèles",
+   "modélisation des données",
+   "taille du modèle",
+   "moyenne de moyennes"
+  ],
+  "a": "Trois anti-modèles reviennent sans cesse. Premièrement, figer un total filtré dans une colonne Power Query — par exemple ajouter le total des ventes de chaque région comme colonne à l’actualisation. C’est pratique en apparence, mais la valeur est gelée : sous un segment, elle ne correspond plus aux lignes affichées, et les pourcentages et comparaisons deviennent faussés en silence. La solution est une mesure DAX, recalculée dans le contexte de filtre. Deuxièmement, moyenner une colonne déjà agrégée : si chaque ligne contient déjà une moyenne (par exemple les ventes moyennes par jour), un simple AVERAGE sur cette colonne donne une moyenne de moyennes, fausse dès que les groupes n’ont pas la même taille — stockez plutôt la somme et le nombre sous-jacents, puis divisez dans une mesure. Troisièmement, les colonnes calculées à forte cardinalité : une colonne DAX qui produit presque une valeur distincte par ligne (horodatages, texte concaténé, ratios précis) est matérialisée dans le modèle et gonfle sa taille et son temps d’actualisation ; gardez ces valeurs comme mesures, qui ne stockent rien, ou arrondissez-les et regroupez-les en tranches dans Power Query. Les articles Fabric et Power BI de Patrice sur ce site expliquent les habitudes de modélisation derrière ces corrections."
  }
 ]
