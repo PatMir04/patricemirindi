@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dataflows Gen2 dans Microsoft Fabric : les transformations Power Query, et quand les choisir plutôt qu&#x27;un pipeline | Patrice Mirindi</title>
+    <meta name="description" content="Un Dataflow Gen2, c&#x27;est Power Query dans le nuage : se connecter à des centaines de sources, nettoyer et remodeler les données dans un canevas visuel sans code, et déposer le résultat en table Delta dans OneLake — ou dans un warehouse, une base SQL ou un fichier SharePoint. Cet article couvre le canevas, les destinations, l&#x27;actualisation et la planification, et la décision qui compte le plus : flux de données, pipeline ou notebook.">
+    <link rel="canonical" href="https://patricemirindi.com/blog/fabric-dataflows-gen2.fr.html">
+    <link rel="alternate" hreflang="fr" href="https://patricemirindi.com/blog/fabric-dataflows-gen2.fr.html">
+    <link rel="alternate" hreflang="en" href="https://patricemirindi.com/blog/fabric-dataflows-gen2.html">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://patricemirindi.com/blog/fabric-dataflows-gen2.fr.html">
+    <meta property="og:title" content="Dataflows Gen2 dans Microsoft Fabric : les transformations Power Query, et quand les choisir plutôt qu&#x27;un pipeline">
+    <meta property="og:description" content="Un Dataflow Gen2, c&#x27;est Power Query dans le nuage : se connecter à des centaines de sources, nettoyer et remodeler les données dans un canevas visuel sans code, et déposer le résultat en table Delta dans OneLake — ou dans un warehouse, une base SQL ou un fichier SharePoint. Cet article couvre le canevas, les destinations, l&#x27;actualisation et la planification, et la décision qui compte le plus : flux de données, pipeline ou notebook.">
+    <meta property="og:image" content="https://patricemirindi.com/assets/img/og-card.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="/assets/css/theme.css">
+    <link rel="stylesheet" href="/assets/css/article.css">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Dataflows Gen2 dans Microsoft Fabric : les transformations Power Query, et quand les choisir plutôt qu'un pipeline", "datePublished": "2026-12-30", "inLanguage": "fr", "url": "https://patricemirindi.com/blog/fabric-dataflows-gen2.fr.html", "description": "Un Dataflow Gen2, c'est Power Query dans le nuage : se connecter à des centaines de sources, nettoyer et remodeler les données dans un canevas visuel sans code, et déposer le résultat en table Delta dans OneLake — ou dans un warehouse, une base SQL ou un fichier SharePoint. Cet article couvre le canevas, les destinations, l'actualisation et la planification, et la décision qui compte le plus : flux de données, pipeline ou notebook.", "author": {"@type": "Person", "name": "Patrice Mirindi", "url": "https://patricemirindi.com/"}}</script>
+    <script>try{var t=localStorage.getItem('pm-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+</head>
+<body class="article-page">
+    <nav class="navbar" aria-label="Main">
+        <div class="nav-container">
+            <div class="nav-logo"><a href="/">Patrice Mirindi</a></div>
+            <ul class="nav-menu">
+                <li class="nav-item"><a href="/about.html" class="nav-link">About</a></li>
+                <li class="nav-item"><a href="/work-experience.html" class="nav-link">Experience</a></li>
+                <li class="nav-item"><a href="/skills-expertise.html" class="nav-link">Skills</a></li>
+                <li class="nav-item"><a href="/key-projects.html" class="nav-link">Projects</a></li>
+                <li class="nav-item"><a href="/data-analytics.html" class="nav-link">Dashboard</a></li>
+                <li class="nav-item"><a href="/blog.html" class="nav-link active">Insights</a></li>
+                <li class="nav-item"><a href="/contact.html" class="nav-link nav-cta">Contact</a></li>
+                <li class="nav-item nav-theme-item"><button class="theme-toggle" type="button" aria-label="Switch to light theme"><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg></button></li>
+            </ul>
+            <button class="hamburger" type="button" aria-label="Open menu"><span class="bar"></span><span class="bar"></span><span class="bar"></span></button>
+        </div>
+    </nav>
+    <main class="article-wrap">
+        <article>
+            <p class="eyebrow"><a href="/blog.html?series=fabric">Microsoft Fabric et Power BI</a> · Microsoft Fabric · Data Factory</p>
+            <h1>Dataflows Gen2 dans Microsoft Fabric : les transformations Power Query, et quand les choisir plutôt qu&#x27;un pipeline</h1>
+            <p class="meta"><time datetime="2026-12-30">30 décembre 2026</time> · 14 min de lecture <a class="lang-switch" href="/blog/fabric-dataflows-gen2.html" hreflang="en">Read in English</a></p>
+            <p class="standfirst">Un Dataflow Gen2, c&#x27;est Power Query dans le nuage : se connecter à des centaines de sources, nettoyer et remodeler les données dans un canevas visuel sans code, et déposer le résultat en table Delta dans OneLake — ou dans un warehouse, une base SQL ou un fichier SharePoint. Cet article couvre le canevas, les destinations, l&#x27;actualisation et la planification, et la décision qui compte le plus : flux de données, pipeline ou notebook.</p>
+            <div class="prose">
+<p>La partie 5 a construit le pipeline : le déplacement des données, planifié et suivi, avec le chargement qui ne s'exécute que lorsque la copie a réussi. Mais un pipeline déplace surtout les données — il ne les nettoie pas. Tôt ou tard, l'équipe de programme tombe sur l'étape que le pipeline repousse sans cesse : l'export d'enquête écrit les noms de régions de trois façons différentes, les dates arrivent sous deux formats, le fichier du partenaire change le nom d'une colonne chaque mois, et l'indicateur exige une jointure, un filtre et un pivot avant de devenir lisible par un rapport. Quelqu'un doit faire ce nettoyage, et le faire dans un tableur chaque mois, c'est exactement l'habitude manuelle que cette série remplace. Un Dataflow Gen2 est la réponse de Fabric à cette étape : le nettoyage lui-même, fait une fois, dans un canevas visuel, puis relancé selon un calendrier.</p>
+<h2 id="ce-quest-un-flux-de-donnees">Ce qu'est un flux de données</h2>
+<p>Les flux de données sont un outil infonuagique qui aide à préparer et à transformer les données sans écrire de code (<a href="https://learn.microsoft.com/en-us/fabric/data-factory/dataflows-gen2-overview">Microsoft Learn</a>). Ils offrent une interface low-code pour ingérer des données à partir de centaines de sources, les transformer avec plus de 300 transformations, et charger les données obtenues vers plusieurs destinations. Pensez-y comme à votre assistant de données personnel, capable de se connecter à des centaines de sources différentes, de nettoyer des données désordonnées et de les livrer exactement là où vous en avez besoin — c'est la description de Learn elle-même, et elle est juste.</p>
+<p>Le moteur sous-jacent est Power Query, la même expérience de transformation que l'on connaît déjà dans Excel et Power BI. Un flux de données, c'est Power Query qui vit en dehors d'un rapport unique : on se connecte à une source, on applique les transformations étape par étape dans un éditeur visuel, et le résultat est une table que d'autres outils peuvent lire — une table de lakehouse, une table de warehouse, un modèle sémantique. Les étapes sont enregistrées comme une recette, et non comme une modification ponctuelle, de sorte que le même nettoyage se relance le mois prochain sur le nouveau fichier, sans que personne ne le refasse à la main.</p>
+<p>Cette réutilisabilité est l'essentiel. Une transformation écrite dans un seul rapport Power BI aide un seul rapport. La même transformation écrite comme flux de données peut alimenter plusieurs rapports, un notebook et une table de warehouse à partir d'une seule définition — et quand le fichier source change encore le nom de sa colonne, on corrige à un seul endroit au lieu de corriger dans chaque rapport qui avait copié la logique.</p>
+<h2 id="gen1-et-gen2-lequel-et-pourquoi-cela-compte">Gen1 et Gen2 : lequel, et pourquoi cela compte</h2>
+<p>Il existe deux générations, et la distinction compte parce qu'une équipe qui hérite d'un ancien espace de travail rencontrera les deux. Dataflow Gen2 est la version plus récente et plus puissante, qui coexiste avec le Dataflow Power BI d'origine, désormais appelé Gen1 (<a href="https://learn.microsoft.com/en-us/fabric/data-factory/dataflows-gen2-overview">Microsoft Learn</a>). Il repose sur l'expérience Power Query familière, disponible dans Excel, Power BI, Power Platform et Dynamics 365, et il offre des fonctionnalités améliorées, de meilleures performances et des capacités de copie rapide pour ingérer et transformer les données vite. Si vous partez de zéro, Learn recommande Gen2.</p>
+<p>Les différences qui changent une décision sont celles-ci :</p>
+<ul>
+<li><strong>Où aboutit le résultat.</strong> Gen1 stocke les données transformées dans son propre stockage interne, accessible par le connecteur Dataflow. Gen2 peut envoyer les données vers la destination de votre choix — une table de lakehouse, un warehouse, une base SQL, un fichier SharePoint — et différentes requêtes d'un même flux de données peuvent aller vers différentes destinations.</li>
+<li><strong>La création.</strong> Gen2 enregistre automatiquement votre travail au fur et à mesure, et la publication lance des validations en arrière-plan au lieu de vous faire attendre chaque vérification avant de continuer. Un brouillon n'est pas actif tant que vous ne le publiez pas.</li>
+<li><strong>La performance.</strong> Gen2 utilise les moteurs de calcul SQL de Fabric pour traiter de gros volumes de données, et il crée dans l'espace de travail des éléments de lakehouse et de warehouse de transit pour stocker les données et y accéder pendant le traitement. Ces éléments de transit — vous verrez peut-être des noms comme DataflowsStagingLakehouse — sont internes ; ils ne sont pas destinés à une interaction directe, et vous pouvez les ignorer en toute sécurité.</li>
+<li><strong>Le suivi et les pipelines.</strong> Gen2 s'intègre au centre de supervision (Monitoring Hub) et à une expérience d'historique d'actualisation améliorée, et il fonctionne comme une activité dans un pipeline, de sorte qu'un pipeline peut exécuter un flux de données comme une étape d'un flux de travail plus large.</li>
+</ul>
+<p>Un autre changement est assez récent pour surprendre : depuis avril 2026, l'option de créer de nouveaux éléments Dataflow Gen2 sans prise en charge de l'intégration CI/CD et Git — auparavant appelée Dataflow Gen2 Classic — n'est plus disponible. Tous les nouveaux éléments Dataflow Gen2 sont désormais créés avec la prise en charge CI/CD et Git par défaut. Les flux de données classiques existants continuent de fonctionner et peuvent être convertis avec la fonction Enregistrer sous. Si vous suivez un tutoriel qui montre un chemin de création « classique », ce chemin n'existe plus pour les nouveaux éléments.</p>
+<h2 id="le-canevas-obtenir-les-donnees-transformer-choisir-une-destination">Le canevas : obtenir les données, transformer, choisir une destination</h2>
+<p>La création d'un flux de données commence dans l'espace de travail : <strong>+ Nouvel élément</strong>, puis <strong>Dataflow Gen2</strong>. Le canevas qui s'ouvre comporte quatre parties à connaître par leur nom, parce que chaque travail de nettoyage les traverse dans le même ordre.</p>
+<p><strong>1. Obtenir les données.</strong> Sélectionnez <strong>Obtenir les données</strong> pour choisir une source. Vous pouvez vous connecter à des bases de données, au stockage infonuagique, à des fichiers et à bien d'autres sources (<a href="https://learn.microsoft.com/en-us/training/modules/load-data-into-microsoft-fabric-data-warehouse/5-load-data-using-dataflow">Microsoft Learn</a>). Les sources courantes pour une équipe de programme sont les plus évidentes — fichiers Excel et CSV, SharePoint, bases SQL — et les moins évidentes, qui font gagner le plus de temps : des applications SaaS comme Salesforce ou Dynamics 365, et des API. Chaque source à laquelle vous vous connectez devient une <em>requête</em> dans le volet Requêtes.</p>
+<p><strong>2. Transformer, étape par étape.</strong> Le ruban Power Query propose les transformations : filtrer et trier les lignes, fusionner et ajouter des requêtes, fractionner des colonnes, remplacer des valeurs, supprimer les doublons, ajouter, renommer, réordonner ou supprimer des colonnes, pivoter et dépivoter, classer, et choisir les N premiers ou derniers. Chaque transformation appliquée apparaît comme une étape dans la liste des étapes appliquées du volet Paramètres de requête, et le volet d'aperçu des données montre un sous-ensemble des données pour que vous puissiez voir ce que chaque étape fait avant de vous y engager. La vue Diagramme montre comment les requêtes se relient entre elles.</p>
+<p>Cette liste d'étapes est toute la discipline d'un flux de données. Parce que chaque transformation est une étape enregistrée, le nettoyage est inspectable : la prochaine personne qui ouvrira le flux de données pourra lire, dans l'ordre, ce qui a été filtré, renommé, joint et pourquoi. Une modification dans un tableur ne laisse aucune trace de ce genre. La liste des étapes appliquées d'un flux de données <em>est</em> la documentation, et elle est produite en faisant le travail, et non rédigée après coup.</p>
+<p><strong>3. Choisir une destination — par requête.</strong> Une fois les données transformées, ajoutez une destination pour les envoyer vers le stockage. Dans le volet Paramètres de requête, sélectionnez <strong>+</strong> à côté de <strong>Destination des données</strong>. Les destinations actuellement prises en charge comprennent Azure SQL Database, Azure Data Explorer (Kusto), Azure Data Lake Storage Gen2, les tables et fichiers du lakehouse Fabric, le warehouse Fabric, la base de données KQL Fabric, la base SQL Fabric, les fichiers SharePoint et Snowflake, ainsi qu'Amazon S3 et Google BigQuery en préversion et PostgreSQL (<a href="https://learn.microsoft.com/en-us/fabric/data-factory/dataflows-gen2-overview">Microsoft Learn</a>). Un seul flux de données peut charger différentes requêtes vers différentes destinations — la table nettoyée des répondants vers le lakehouse, la liste de référence vers un fichier SharePoint pour l'équipe de terrain.</p>
+<p>Pour une destination de warehouse Fabric, vous choisissez entre deux méthodes de mise à jour : <strong>Ajouter</strong> (Append), qui ajoute de nouvelles lignes à une table existante — le bon choix pour accumuler des données au fil du temps, comme des journaux de transactions quotidiens — ou <strong>Remplacer</strong> (Replace), qui remplace tout le contenu de la table à chaque exécution — le bon choix pour des données de référence entièrement actualisées, comme un catalogue de produits. Ajouter est la seule méthode de mise à jour prise en charge pour les destinations de base de données KQL et Azure Data Explorer.</p>
+<p><strong>4. Publier.</strong> Dataflow Gen2 enregistre automatiquement votre travail comme brouillon pendant que vous construisez, mais les modifications ne prennent effet que lorsque vous publiez. Cette distinction mérite d'être respectée : un brouillon est un endroit sûr pour expérimenter, et la publication est le moment où la nouvelle logique commence à agir sur les tables en aval. Publiez délibérément, après avoir vérifié l'aperçu — et non par réflexe à la fin de la session.</p>
+<p>Copilot est également intégré au canevas. Il peut générer des étapes de transformation Power Query à partir d'instructions en langage naturel — « ne garder que les clients européens », « compter le nombre total d'employés par ville » — créer des données d'exemple pour les tests, et annuler des opérations. Considérez-le comme un moyen rapide de rédiger des étapes, et non comme un substitut à la lecture de la liste des étapes appliquées ensuite : une étape Copilot que vous n'avez pas lue est une transformation que vous ne maîtrisez pas.</p>
+<h2 id="actualisation-planification-et-lien-avec-le-pipeline">Actualisation, planification et lien avec le pipeline</h2>
+<p>Un flux de données qui ne s'exécute qu'une fois est un travail de nettoyage. Un flux de données qui s'actualise selon un calendrier est un processus. Les flux de données peuvent être exécutés manuellement, selon un calendrier d'actualisation, ou dans le cadre d'une orchestration de pipeline de données (<a href="https://learn.microsoft.com/en-us/training/modules/use-dataflow-gen-2-fabric/2-dataflows-gen-2">Microsoft Learn</a>). Gen2 prend en charge l'actualisation des seules données modifiées, et l'historique d'actualisation dans le centre de supervision montre l'état et les performances de chaque actualisation, de sorte qu'une actualisation échouée ou lente est visible au lieu d'être silencieuse.</p>
+<p>Le lien avec le pipeline est le point de rencontre des parties 5 et 6. Un flux de données seul transforme les données ; un pipeline les orchestre. Ajoutez une activité Dataflow Gen2 à un pipeline et le pipeline peut exécuter le flux de données comme une étape — copier d'abord le fichier, exécuter le flux de données pour le nettoyer, charger le résultat, prévenir l'équipe — selon le même calendrier, avec le même historique d'exécution et la même piste d'audit que ceux décrits dans la partie 5. Ou suivez le schéma inverse, un processus ELT : créez d'abord un Dataflow Gen2 pour extraire et transformer, chargez dans un lakehouse, et laissez un pipeline porter le résultat plus loin. Dans un cas comme dans l'autre, la répartition du travail est la même : le flux de données possède le <em>nettoyage</em>, le pipeline possède le <em>quand et dans quel ordre</em>.</p>
+<p>Deux limites honnêtes appartiennent ici, tirées du matériel de formation de Learn lui-même. Les flux de données ne remplacent pas un entrepôt de données — ils préparent les données, ils ne les gouvernent pas. Et la sécurité au niveau des lignes n'est pas prise en charge dans les flux de données ; si les données elles-mêmes doivent être restreintes selon la personne qui regarde, c'est un travail de gouvernance, et non un paramètre de flux de données. Un flux de données exige aussi un espace de travail avec une capacité Fabric — une capacité Fabric, une capacité d'essai Fabric ou une capacité Power BI Premium. C'est une contrainte réelle pour une petite équipe en essai : l'espace de travail d'essai de la partie 2 est admissible, mais un simple espace Pro ne l'est pas.</p>
+<h2 id="quand-choisir-un-flux-de-donnees-et-quand-ne-pas-le-choisir">Quand choisir un flux de données — et quand ne pas le choisir</h2>
+<p>Fabric offre désormais trois façons de transformer les données, et le choix entre elles est la décision pour laquelle cet article existe. La version honnête, en un tableau :</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Dataflow Gen2</th>
+<th>Activité de pipeline</th>
+<th>Notebook / Spark</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Idéal quand</strong></td>
+<td>Le nettoyage est le travail, et l'équipe raisonne en Power Query</td>
+<td>Le travail est l'orchestration : déplacer, puis nettoyer, puis charger, selon un calendrier</td>
+<td>La transformation est d'abord du code, personnalisée, ou à une échelle où Power Query peine</td>
+</tr>
+<tr>
+<td><strong>Qui le fait</strong></td>
+<td>Des analystes, y compris des personnes qui connaissent Excel et Power BI mais pas Python</td>
+<td>La personne responsable du calendrier — le pipeline appelle les autres outils</td>
+<td>Des ingénieurs de données qui raisonnent en PySpark ou Spark SQL</td>
+</tr>
+<tr>
+<td><strong>Force</strong></td>
+<td>Plus de 300 transformations visuelles, plus de 100 connecteurs, réutilisable entre rapports</td>
+<td>Enchaînement, branchement en cas de succès ou d'échec, paramètres, piste d'audit</td>
+<td>Code complet, bibliothèques, logique personnalisée, traitement à l'échelle Spark</td>
+</tr>
+<tr>
+<td><strong>Faiblesse</strong></td>
+<td>Pas un warehouse ; pas de sécurité au niveau des lignes ; exige une capacité Fabric</td>
+<td>Ne transforme pas bien par lui-même — il appelle l'outil qui le fait</td>
+<td>Exige des compétences en code ; un notebook que personne dans l'équipe n'aime ouvrir est un notebook que personne ne maintient</td>
+</tr>
+</tbody>
+</table>
+<p>Trois règles pratiques découlent de ce tableau. <strong>Choisissez le flux de données</strong> quand le travail est le nettoyage et le remodelage, que les sources sont nombreuses et désordonnées, et que les personnes qui le font connaissent Power Query — l'export d'enquête avec trois orthographes de la même région est un travail de flux de données. <strong>Choisissez le pipeline</strong> quand le travail est la séquence — le fichier arrive, puis le nettoyage s'exécute, puis le chargement, puis la notification — et que le nettoyage lui-même n'est qu'une étape parmi d'autres. <strong>Choisissez le notebook</strong> quand la transformation exige du code : un algorithme d'appariement personnalisé, un modèle statistique, un volume ou une complexité qui rend une liste d'étapes visuelles difficile à manier. Et quand une transformation est nécessaire à plus d'un endroit — la même table nettoyée des répondants alimentant deux rapports et un warehouse — mettez-la une fois dans un flux de données, au lieu de copier la logique Power Query dans chaque modèle et de regarder les copies diverger.</p>
+<h2 id="essayez-vous-meme-nettoyez-un-extrait-desordonne-en-un-apres-midi">Essayez vous-même : nettoyez un extrait désordonné en un après-midi</h2>
+<p>Dans l'espace de travail d'essai de la partie 2, avec le petit extrait de programme de la partie 3 et le pipeline de la partie 5 :</p>
+<ol>
+<li><strong>Créez le flux de données.</strong> <strong>+ Nouvel élément</strong>, <strong>Dataflow Gen2</strong>. Connectez-vous à l'extrait de programme avec <strong>Obtenir les données</strong> — le même CSV que le pipeline a copié dans la partie 5.</li>
+<li><strong>Corrigez trois vrais désordres, comme des étapes.</strong> Uniformisez les noms de régions (remplacer des valeurs, ou fusionner avec une petite table de référence), corrigez le format des dates (changer le type, et regardez l'aperçu repérer les lignes qui échouent), et supprimez les doublons sur la clé naturelle. Relisez la liste des étapes appliquées après chaque correction — elle devrait raconter l'histoire du nettoyage à un inconnu.</li>
+<li><strong>Ajoutez une destination.</strong> Dans le volet Paramètres de requête, ajoutez une <strong>Destination des données</strong> de type Tables du lakehouse Fabric, en pointant vers le lakehouse de la partie 3. Publiez, et vérifiez que la table apparaît — puis interrogez-la depuis le point de terminaison SQL du lakehouse et confirmez que les noms de régions sont désormais cohérents.</li>
+<li><strong>Actualisez-la, puis modifiez la source.</strong> Modifiez une valeur dans le CSV source et actualisez manuellement le flux de données. Confirmez que la table du lakehouse suit. C'est le moment où le nettoyage cesse d'être une modification ponctuelle et devient un processus répétable.</li>
+<li><strong>Mettez-le dans le pipeline.</strong> Ajoutez une activité Dataflow Gen2 au pipeline de la partie 5, enchaînée après la copie et avant l'étape de validation du chargement. Exécutez le pipeline de bout en bout et lisez l'historique d'exécution : copier, nettoyer, valider, charger — quatre étapes, un seul relevé, un seul calendrier.</li>
+</ol>
+<h2 id="cinq-conseils-avant-de-construire">Cinq conseils avant de construire</h2>
+<ol>
+<li><strong>Nommez les requêtes pour la prochaine personne.</strong> « EnqueteExport_Nettoye » vaut mieux que « Requête1 ». Le volet Requêtes est la première chose que le prochain analyste lira, et un bon nom est la documentation la moins chère qui soit.</li>
+<li><strong>Gardez un flux de données par sujet, et non par rapport.</strong> Un flux de données qui alimente trois rapports est un atout. Un flux de données par rapport est l'ancien problème du copier-coller avec un éditeur plus agréable. Si deux rapports ont besoin de la même table nettoyée, ils devraient partager le flux de données.</li>
+<li><strong>Vérifiez l'aperçu après chaque étape risquée.</strong> Le volet d'aperçu des données montre un sous-ensemble des données — utilisez-le après un changement de type, une fusion ou un pivot, quand un échec silencieux est le plus probable. Une étape qui semble juste et qui est fausse est pire qu'une étape qui échoue bruyamment.</li>
+<li><strong>Décidez Ajouter ou Remplacer avant de publier.</strong> Pour une destination de warehouse, Ajouter accumule et Remplacer actualise. Se tromper est silencieux : Ajouter sur une table de référence la duplique un peu plus à chaque exécution, et Remplacer sur un journal de transactions efface l'historique. Dites lequel, et pourquoi, dans le nom ou la description de la requête.</li>
+<li><strong>Ne laissez pas le flux de données devenir le warehouse.</strong> Un flux de données prépare les données ; il ne les gouverne pas, ne les versionne pas et ne les sécurise pas ligne par ligne. Quand les tables nettoyées ont besoin de gouvernance, de modélisation et de contrôle d'accès, c'est le warehouse et le modèle sémantique des parties 4 et 8 — laissez chaque couche faire son propre travail.</li>
+</ol>
+<p>Un flux de données ne rend pas les données meilleures par lui-même. Il rend le <em>nettoyage</em> des données visible, répétable et réutilisable — une recette au lieu d'une habitude, une liste d'étapes au lieu d'une mémoire. C'est ce qui transforme une corvée mensuelle de tableur en un processus qu'une petite équipe peut transmettre sans appel téléphonique.</p>
+<p>Dans la partie 7, le travail descend encore d'un cran : <strong>les notebooks et Spark</strong> — les transformations PySpark sur les données du lakehouse, pour le nettoyage qui exige du code.</p>
+            </div>
+            
+            <section class="sources"><h2>Sources</h2><ol><li><a href="https://learn.microsoft.com/en-us/fabric/data-factory/dataflows-gen2-overview" rel="noopener" target="_blank">Differences between Dataflow Gen1 and Dataflow Gen2 - Microsoft Fabric</a> — Microsoft Learn</li><li><a href="https://learn.microsoft.com/en-us/training/modules/use-dataflow-gen-2-fabric/2-dataflows-gen-2" rel="noopener" target="_blank">Understand Dataflows Gen2 in Microsoft Fabric - Training</a> — Microsoft Learn</li><li><a href="https://learn.microsoft.com/en-us/training/modules/load-data-into-microsoft-fabric-data-warehouse/5-load-data-using-dataflow" rel="noopener" target="_blank">Load and transform data with Dataflow Gen2</a> — Microsoft Learn</li></ol></section>
+            <section class="author">
+                <img src="/assets/img/patricemirindi-640.jpg" width="72" height="72" alt="">
+                <div><h2>À propos de l'auteur</h2><p>Patrice Mirindi est analyste de données et économiste du développement bilingue, basé à Ottawa. Il conçoit des tableaux de bord, des flux de données et des analyses d'impact pour le secteur public, les organismes sans but lucratif et le développement international.</p>
+                <a class="pill pill-accent" href="/contact.html">Discutons de votre projet</a></div>
+            </section>
+            <p><a class="back" href="/blog.html">← Tous les articles</a></p>
+        </article>
+    </main>
+    <footer class="footer"><div class="container"><div class="footer-bottom"><p>&copy; Patrice Mirindi · Ottawa, ON · <a href="/blog/feed.xml">RSS</a></p></div></div></footer>
+    <script src="/assets/js/main.js"></script>
+    <script src="/assets/js/knowledge-chat.js" defer></script>
+</body>
+</html>

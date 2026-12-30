@@ -1,5 +1,81 @@
 [
  {
+  "slug": "fabric-dataflows-gen2",
+  "lang": "en",
+  "title": "Dataflows Gen2 in Microsoft Fabric: Power Query transformations, and when to pick them over pipelines",
+  "summary": "A Dataflow Gen2 is Power Query in the cloud: connect to hundreds of sources, clean and reshape the data in a visual canvas with no code, and land the result as a Delta table in OneLake — or in a warehouse, a SQL database or a SharePoint file. This article covers the canvas, the destinations, refresh and scheduling, and the decision that matters most: dataflow, pipeline, or notebook.",
+  "date": "2026-12-30",
+  "series": "fabric",
+  "seriesLabel": "Microsoft Fabric & Power BI",
+  "tags": [
+   "Microsoft Fabric",
+   "Data Factory",
+   "Dataflows Gen2",
+   "Power Query",
+   "ETL"
+  ],
+  "url": "/blog/fabric-dataflows-gen2.html",
+  "readMinutes": 12,
+  "published": true
+ },
+ {
+  "slug": "fabric-dataflows-gen2",
+  "lang": "fr",
+  "title": "Dataflows Gen2 dans Microsoft Fabric : les transformations Power Query, et quand les choisir plutôt qu'un pipeline",
+  "summary": "Un Dataflow Gen2, c'est Power Query dans le nuage : se connecter à des centaines de sources, nettoyer et remodeler les données dans un canevas visuel sans code, et déposer le résultat en table Delta dans OneLake — ou dans un warehouse, une base SQL ou un fichier SharePoint. Cet article couvre le canevas, les destinations, l'actualisation et la planification, et la décision qui compte le plus : flux de données, pipeline ou notebook.",
+  "date": "2026-12-30",
+  "series": "fabric",
+  "seriesLabel": "Microsoft Fabric et Power BI",
+  "tags": [
+   "Microsoft Fabric",
+   "Data Factory",
+   "Dataflows Gen2",
+   "Power Query",
+   "ETL"
+  ],
+  "url": "/blog/fabric-dataflows-gen2.fr.html",
+  "readMinutes": 14,
+  "published": true
+ },
+ {
+  "slug": "fabric-pipelines",
+  "lang": "en",
+  "title": "Pipelines in Microsoft Fabric: copying and orchestrating data movement",
+  "summary": "A Fabric pipeline is a logical grouping of activities that together perform one data task — copy, clean, load, notify — managed, deployed and scheduled as a single unit. This article covers the three activity types, the Copy job shortcut, schedules and triggers, and the one discipline that makes a scheduled load safe to re-run: idempotency.",
+  "date": "2026-12-30",
+  "series": "fabric",
+  "seriesLabel": "Microsoft Fabric & Power BI",
+  "tags": [
+   "Microsoft Fabric",
+   "Data Factory",
+   "Pipelines",
+   "Data Movement",
+   "Orchestration"
+  ],
+  "url": "/blog/fabric-pipelines.html",
+  "readMinutes": 10,
+  "published": true
+ },
+ {
+  "slug": "fabric-pipelines",
+  "lang": "fr",
+  "title": "Les pipelines dans Microsoft Fabric : copier et orchestrer les mouvements de données",
+  "summary": "Un pipeline Fabric est un regroupement logique d'activités qui accomplissent ensemble une tâche de données — copier, nettoyer, charger, notifier — géré, déployé et planifié comme une seule unité. Cet article présente les trois types d'activités, le raccourci du travail de copie, les planifications et les déclencheurs, et la discipline qui rend un chargement planifié sûr à relancer : l'idempotence.",
+  "date": "2026-12-30",
+  "series": "fabric",
+  "seriesLabel": "Microsoft Fabric et Power BI",
+  "tags": [
+   "Microsoft Fabric",
+   "Data Factory",
+   "Pipelines",
+   "Mouvement de données",
+   "Orchestration"
+  ],
+  "url": "/blog/fabric-pipelines.fr.html",
+  "readMinutes": 11,
+  "published": true
+ },
+ {
   "slug": "fabric-lakehouse-or-warehouse",
   "lang": "en",
   "title": "Lakehouse or Warehouse in Microsoft Fabric: how to choose, and when to use both",
