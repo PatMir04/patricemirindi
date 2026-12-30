@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pipelines in Microsoft Fabric: copying and orchestrating data movement | Patrice Mirindi</title>
+    <meta name="description" content="A Fabric pipeline is a logical grouping of activities that together perform one data task — copy, clean, load, notify — managed, deployed and scheduled as a single unit. This article covers the three activity types, the Copy job shortcut, schedules and triggers, and the one discipline that makes a scheduled load safe to re-run: idempotency.">
+    <link rel="canonical" href="https://patricemirindi.com/blog/fabric-pipelines.html">
+    <link rel="alternate" hreflang="en" href="https://patricemirindi.com/blog/fabric-pipelines.html">
+    <link rel="alternate" hreflang="fr" href="https://patricemirindi.com/blog/fabric-pipelines.fr.html">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://patricemirindi.com/blog/fabric-pipelines.html">
+    <meta property="og:title" content="Pipelines in Microsoft Fabric: copying and orchestrating data movement">
+    <meta property="og:description" content="A Fabric pipeline is a logical grouping of activities that together perform one data task — copy, clean, load, notify — managed, deployed and scheduled as a single unit. This article covers the three activity types, the Copy job shortcut, schedules and triggers, and the one discipline that makes a scheduled load safe to re-run: idempotency.">
+    <meta property="og:image" content="https://patricemirindi.com/assets/img/og-card.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="/assets/css/theme.css">
+    <link rel="stylesheet" href="/assets/css/article.css">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Pipelines in Microsoft Fabric: copying and orchestrating data movement", "datePublished": "2026-12-30", "inLanguage": "en", "url": "https://patricemirindi.com/blog/fabric-pipelines.html", "description": "A Fabric pipeline is a logical grouping of activities that together perform one data task — copy, clean, load, notify — managed, deployed and scheduled as a single unit. This article covers the three activity types, the Copy job shortcut, schedules and triggers, and the one discipline that makes a scheduled load safe to re-run: idempotency.", "author": {"@type": "Person", "name": "Patrice Mirindi", "url": "https://patricemirindi.com/"}}</script>
+    <script>try{var t=localStorage.getItem('pm-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+</head>
+<body class="article-page">
+    <nav class="navbar" aria-label="Main">
+        <div class="nav-container">
+            <div class="nav-logo"><a href="/">Patrice Mirindi</a></div>
+            <ul class="nav-menu">
+                <li class="nav-item"><a href="/about.html" class="nav-link">About</a></li>
+                <li class="nav-item"><a href="/work-experience.html" class="nav-link">Experience</a></li>
+                <li class="nav-item"><a href="/skills-expertise.html" class="nav-link">Skills</a></li>
+                <li class="nav-item"><a href="/key-projects.html" class="nav-link">Projects</a></li>
+                <li class="nav-item"><a href="/data-analytics.html" class="nav-link">Dashboard</a></li>
+                <li class="nav-item"><a href="/blog.html" class="nav-link active">Insights</a></li>
+                <li class="nav-item"><a href="/contact.html" class="nav-link nav-cta">Contact</a></li>
+                <li class="nav-item nav-theme-item"><button class="theme-toggle" type="button" aria-label="Switch to light theme"><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg></button></li>
+            </ul>
+            <button class="hamburger" type="button" aria-label="Open menu"><span class="bar"></span><span class="bar"></span><span class="bar"></span></button>
+        </div>
+    </nav>
+    <main class="article-wrap">
+        <article>
+            <p class="eyebrow"><a href="/blog.html?series=fabric">Microsoft Fabric &amp; Power BI</a> · Microsoft Fabric · Data Factory</p>
+            <h1>Pipelines in Microsoft Fabric: copying and orchestrating data movement</h1>
+            <p class="meta"><time datetime="2026-12-30">December 30, 2026</time> · 10 min read <a class="lang-switch" href="/blog/fabric-pipelines.fr.html" hreflang="fr">Lire en français</a></p>
+            <p class="standfirst">A Fabric pipeline is a logical grouping of activities that together perform one data task — copy, clean, load, notify — managed, deployed and scheduled as a single unit. This article covers the three activity types, the Copy job shortcut, schedules and triggers, and the one discipline that makes a scheduled load safe to re-run: idempotency.</p>
+            <div class="prose">
+<p>Part 4 chose the stores: a lakehouse, a warehouse, or both, with the data living once in OneLake. But a store does not fill itself. Somebody has to move the data in — the survey export from the field team, the monthly programme extract, the new partner file — and then do it again next month, and the month after that. Done by hand, that job fails the first time someone is on leave, or busy, or simply forgets which file was already loaded. A pipeline is Fabric's answer to that failure mode: the movement becomes a defined, repeatable job that runs on a schedule instead of on somebody's memory.</p>
+<h2 id="what-a-pipeline-is">What a pipeline is</h2>
+<p>A pipeline in Microsoft Fabric Data Factory is a logical grouping of activities that together perform a task — for example, a set of activities that ingest and clean log data, and then kick off a dataflow to analyse it (<a href="https://learn.microsoft.com/en-us/fabric/data-factory/pipeline-overview">Microsoft Learn</a>). The key word is <em>grouping</em>: you manage, deploy and schedule the pipeline as a set, instead of managing each activity independently. You do not schedule a copy, then remember to schedule the cleaning, then remember to schedule the load. You schedule the pipeline, and the pipeline runs its activities in the order you defined.</p>
+<p>Microsoft Learn's own example is a retailer that must process daily sales data from multiple stores: collect from point-of-sale systems, online orders and inventory databases; validate and clean it; transform it by calculating daily totals and applying business rules; load it into the warehouse; and notify the business intelligence team when the data is ready. A pipeline automates that entire workflow — it runs on schedule, handles errors, and shows each step. Swap "daily sales" for "monthly programme data" and the shape is exactly the one a programme team needs: collect the survey export and the partner extract, validate and clean them, calculate the indicators, load the gold tables, and tell the reporting team the numbers are ready.</p>
+<h2 id="three-kinds-of-activity">Three kinds of activity</h2>
+<p>Activities are the building blocks of a pipeline, and there are three main types (<a href="https://learn.microsoft.com/en-us/fabric/data-factory/pipeline-overview">Microsoft Learn</a>):</p>
+<ul>
+<li><strong>Data movement activities</strong> copy data between sources and destinations. The workhorse is the Copy data activity: take a file, a table or an extract from one place and land it in another — a CSV into the lakehouse, a table into the warehouse.</li>
+<li><strong>Data transformation activities</strong> clean, aggregate and reshape the data. In Fabric these include Dataflow Gen2, notebooks, Spark job definitions, stored procedures and SQL scripts. A pipeline does not usually do the heavy transformation itself; it calls the tool that does, in the right order.</li>
+<li><strong>Control flow activities</strong> add logic: conditions, loops, variables and error handling. They are what turn a list of steps into a workflow — <em>if the validation fails, stop and alert someone instead of loading bad data; if this is the first load of the month, run the full copy, otherwise run the incremental one.</em></li>
+</ul>
+<p>You chain activities together, and when one activity completes it can trigger the next based on success, failure or completion status. That chaining is where most of the value lives. A pipeline that copies data and then loads it regardless of whether the copy worked is barely better than doing it by hand. A pipeline that loads only on success, and sends an alert on failure, is a process you can trust while you are doing something else.</p>
+<h2 id="the-copy-job-the-shortcut-for-a-simple-move">The Copy job: the shortcut for a simple move</h2>
+<p>For a straightforward source-to-destination move, Fabric offers a guided shortcut: the Copy job. You create one from the workspace home screen — <strong>+ New item</strong>, then <strong>Copy job</strong> under Get data — pick the source from the OneLake catalog, preview the dataset, pick the destination, and choose the copy mode: <strong>Full copy</strong>, which loads all source data on every run, or <strong>Incremental</strong>, which loads only rows that changed since the previous run (<a href="https://learn.microsoft.com/en-us/fabric/data-warehouse/ingest-data-pipelines">Microsoft Learn</a>). Review the summary, select <strong>Save + Run</strong>, and the pipeline canvas shows a Copy job activity with its source and destination already configured.</p>
+<p>The Copy job is the right first step for a team that has never built a pipeline: one move, working, in minutes, with no code. But it is a starting point, not the whole story. The moment the move needs a cleaning step before it, a check after it, or a different behaviour when something fails, you move from the Copy job wizard to the full pipeline canvas and add activities around the copy. Learn the Copy job first, then outgrow it deliberately.</p>
+<h2 id="how-a-run-works-schedule-trigger-parameters">How a run works: schedule, trigger, parameters</h2>
+<p>A pipeline run happens when a pipeline executes, and every run gets its own unique run ID that you can use for tracking and monitoring (<a href="https://learn.microsoft.com/en-us/fabric/data-factory/pipeline-overview">Microsoft Learn</a>). There are three ways to start one:</p>
+<ul>
+<li><strong>On-demand:</strong> select <strong>Run</strong> in the pipeline editor to trigger an immediate run. Save any changes first — the run uses the saved version.</li>
+<li><strong>Scheduled:</strong> set up automatic runs based on time and frequency, specifying start and end dates, frequency and time zone. This is the monthly-load case: the survey export lands on the 5th, the pipeline runs on the 6th at 7 a.m., every month, without anyone remembering.</li>
+<li><strong>Event-based:</strong> use event triggers to start the pipeline when something happens, such as new files arriving in a data lake or changes in a database. The pipeline waits for the data instead of running on a clock and finding nothing there.</li>
+</ul>
+<p>Two more components make pipelines reusable instead of one-off. <strong>Parameters</strong> let you pass different values when you run the pipeline, so the same pipeline can process different datasets or use different configurations — one pipeline, run once per country with the country as a parameter, instead of three near-identical pipelines. <strong>Variables</strong> store temporary values during execution, which you use to pass data between activities or make decisions based on runtime conditions — the row count from the copy step, for example, deciding whether the load step runs at all.</p>
+<h2 id="monitoring-knowing-what-happened">Monitoring: knowing what happened</h2>
+<p>Fabric provides monitoring for pipelines: real-time progress as a run executes, with a visual indicator for each activity's status; run history to review past executions and spot patterns; performance metrics on execution times and resource usage; and an audit trail recording who ran which pipeline when, with start times, end times, activity durations, error messages and data lineage (<a href="https://learn.microsoft.com/en-us/fabric/data-factory/pipeline-overview">Microsoft Learn</a>). For a programme team, the run history is the quiet hero: when a donor asks why the March numbers changed, the answer is not a memory but a record — which pipeline ran, when, how long each step took, and whether anything failed and was retried.</p>
+<p>That record is also what makes a pipeline auditable in a way a manual load never is. A person copying files by hand leaves no trail. A pipeline leaves one by construction.</p>
+<h2 id="the-discipline-that-makes-re-runs-safe-idempotency">The discipline that makes re-runs safe: idempotency</h2>
+<p>Scheduling a pipeline creates a new risk that a manual process does not have: the pipeline will run again. It will run on schedule, it will be retried after a failure, and someone will re-run it by hand to "make sure". If running the same load twice creates duplicates or double counts, every one of those re-runs corrupts the data. A pipeline is only safe to schedule if it is <strong>idempotent</strong> — producing the same result no matter how many times the same load runs.</p>
+<p>Four patterns do most of the work, and they are the same ones Patrice uses in the pipelines he designs for clients:</p>
+<ol>
+<li><strong>Load by partition, not by append.</strong> Key every run to a business date or a batch, and overwrite that partition — <code>INSERT OVERWRITE</code>, or Delta Lake <code>replaceWhere</code> on the partition column — instead of appending to it. Re-running simply rewrites the same slice.</li>
+<li><strong>Upsert on the business key.</strong> Where rows arrive individually, use <code>MERGE</code>: match on the natural key, update when changed, insert when new. The same source row can land any number of times and still exist once.</li>
+<li><strong>Deduplicate explicitly before writing.</strong> <code>ROW_NUMBER()</code> over the business key, ordered by the latest update timestamp, keeping row 1 — because sources do resend records, and the pipeline should assume it.</li>
+<li><strong>Publish atomically.</strong> Land and clean in a staging area, run row-count and key checks, and only then swap or merge into the table readers use. A failed run leaves the last good version untouched, never a half-loaded table.</li>
+</ol>
+<p>Two supporting habits complete the picture: keep a checkpoint or watermark of what has already been processed, so incremental runs resume instead of restarting from the beginning; and let late-arriving data land in its own business-date partition rather than today's, so history stays correct when a field team submits March data in April. A pipeline built this way can be retried, backfilled and re-run by anyone on the team without a phone call first — which is the whole point of automating it.</p>
+<h2 id="try-it-yourself-automate-one-load-in-an-afternoon">Try it yourself: automate one load in an afternoon</h2>
+<p>In the trial workspace from Part 2, with the small programme extract from Part 3:</p>
+<ol>
+<li><strong>Start with a Copy job.</strong> Move the extract into the lakehouse with the guided wizard — full copy first. Run it on demand and watch the run appear in the monitoring view, with its own run ID.</li>
+<li><strong>Add a second activity, chained on success.</strong> After the copy, add a notebook or a stored procedure that validates the load — a row count, a check that every region code is known. Chain it so it runs only if the copy succeeded, and add a control-flow branch that stops the pipeline and surfaces an error if the check fails.</li>
+<li><strong>Make it idempotent before you schedule it.</strong> Change the load to overwrite the business-date partition instead of appending. Then run the pipeline twice in a row, on purpose, and confirm the table is identical after the second run. That test — run it twice, nothing changes — is the test that earns the right to schedule it.</li>
+<li><strong>Schedule it, with a parameter.</strong> Give the pipeline a parameter for the business date, schedule it to run daily or weekly, and pass a different date on the next manual run to prove the same pipeline handles a different slice.</li>
+<li><strong>Read the run history.</strong> After two or three runs, open the monitoring view and answer three questions from the record alone: when did each run start and end, how long did each activity take, and did anything fail? If you can answer from the history, the pipeline is documented. If you cannot, add the logging before the pipeline matters.</li>
+</ol>
+<h2 id="five-tips-before-you-automate">Five tips before you automate</h2>
+<ol>
+<li><strong>Start simple, then add complexity.</strong> One copy, working and monitored, beats a five-activity workflow that nobody has seen run end to end. Add the validation, then the branching, then the parameters — one at a time, each verified.</li>
+<li><strong>Parameterise connections and file paths.</strong> A pipeline with the source file name hard-coded in it is a pipeline that has to be edited for every new file. Parameters are what make one pipeline serve many loads.</li>
+<li><strong>Plan for failure, not just success.</strong> Retry logic and an alternative path on failure are part of the design, not an afterthought. Decide in advance what happens when the source file is missing: does the pipeline wait, fail loudly, or load yesterday's data and say so?</li>
+<li><strong>Test with sample data before production.</strong> Validate the pipeline on a small, known extract — where you already know the right row count and the right indicator values — before pointing it at the real monthly load.</li>
+<li><strong>Review execution times regularly.</strong> A copy that took two minutes in January and twenty in June is telling you something about the source, the volume or the design. The monitoring view is not just for failures; it is where slow decay shows up first.</li>
+</ol>
+<p>A pipeline does not make the data better. It makes the movement of the data reliable, visible and repeatable — and it makes the question "did the load run?" answerable from a record instead of from memory. That is what turns a monthly scramble into a process a small team can actually sustain.</p>
+<p>In Part 6, the work moves one step deeper: <strong>Dataflows Gen2</strong> — Power Query transformations in a low-code canvas, and when to pick a dataflow over a pipeline activity for the cleaning itself.</p>
+            </div>
+            
+            <section class="sources"><h2>Sources</h2><ol><li><a href="https://learn.microsoft.com/en-us/fabric/data-factory/pipeline-overview" rel="noopener" target="_blank">Pipeline overview - Microsoft Fabric</a> — Microsoft Learn</li><li><a href="https://learn.microsoft.com/en-us/fabric/data-warehouse/ingest-data-pipelines" rel="noopener" target="_blank">Ingest data into your warehouse using pipelines - Microsoft Fabric</a> — Microsoft Learn</li></ol></section>
+            <section class="author">
+                <img src="/assets/img/patricemirindi-640.jpg" width="72" height="72" alt="">
+                <div><h2>About the author</h2><p>Patrice Mirindi is a bilingual data analyst and development economist in Ottawa. He builds dashboards, data pipelines and impact analyses for public-sector, non-profit and development teams.</p>
+                <a class="pill pill-accent" href="/contact.html">Start a conversation</a></div>
+            </section>
+            <p><a class="back" href="/blog.html">← All articles</a></p>
+        </article>
+    </main>
+    <footer class="footer"><div class="container"><div class="footer-bottom"><p>&copy; Patrice Mirindi · Ottawa, ON · <a href="/blog/feed.xml">RSS</a></p></div></div></footer>
+    <script src="/assets/js/main.js"></script>
+    <script src="/assets/js/knowledge-chat.js" defer></script>
+</body>
+</html>
