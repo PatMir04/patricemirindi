@@ -239,6 +239,12 @@ async function main() {
     check(/field-parameters|NAMEOF/.test(JSON.stringify(a6)), 'chatbot: field parameters question finds the Power BI article');
     const a7 = await ask('What share of the world uses the internet in the latest World Bank data?');
     check(/73\.6|world-bank-numbers/.test(JSON.stringify(a7)), 'chatbot: internet question finds the World Bank numbers article');
+    const aAi = await ask('How can AI chatbots give correct official statistics instead of hallucinating numbers?');
+    if (process.env.SHOW_ANSWERS) console.log('  ai stats answer:', JSON.stringify(aAi).slice(0, 600));
+    check(/ai-official-statistics/.test(JSON.stringify(aAi)), 'chatbot: AI and official statistics question finds the article');
+    const aAiFr = await ask("Comment l'IA peut-elle citer correctement la statistique officielle ?");
+    if (process.env.SHOW_ANSWERS) console.log('  ai stats fr answer:', JSON.stringify(aAiFr).slice(0, 600));
+    check(aAiFr.lang === 'fr' && /ai-official-statistics/.test(JSON.stringify(aAiFr)), 'chatbot: French AI statistics question finds the article in French');
     const a8 = await ask('What does the dashboard show?');
     check(/data-analytics/.test(JSON.stringify(a8)), 'chatbot: dashboard question links the dashboard');
     const a9 = await ask('How much does it cost to hire Patrice?');
