@@ -12,7 +12,7 @@ published: true
 review_ok: []
 ---
 
-Demandez à un robot conversationnel le taux d'inflation d'un pays ou sa part de population ayant accès à l'électricité : vous obtiendrez presque toujours une réponse bien tournée et sûre d'elle. Le chiffre, lui, est une autre histoire. En 2026, les producteurs de statistiques officielles ont cessé de voir là une curiosité et ont entrepris de régler le problème. La solution tient en une phrase : laisser l'IA comprendre la question, mais l'obliger à aller chercher le chiffre à la source officielle au lieu de le tirer de sa mémoire.
+Demandez à un robot conversationnel le taux d'inflation d'un pays ou son taux d'accès à l'électricité : vous obtiendrez presque toujours une réponse assurée et bien tournée. Le chiffre, lui, est une autre histoire. En 2026, les producteurs de statistiques officielles ont cessé de voir là une curiosité et ont entrepris de régler le problème. La solution tient en une phrase : laisser l'IA comprendre la question, mais l'obliger à aller chercher le chiffre à la source officielle au lieu de le tirer de sa mémoire.
 
 Voici ce qui a changé cette année, ce que cela signifie pour toute organisation qui publie des chiffres ou s'en sert, et cinq habitudes à adopter dès maintenant.
 
@@ -42,9 +42,9 @@ Le fil conducteur : l'IA gagne la confiance en statistique lorsqu'elle est ennuy
 
 ## Cinq habitudes à reprendre dans votre équipe
 
-Pas besoin d'être un institut de statistique pour appliquer ces idées. Tout programme, toute unité ministérielle ou tout organisme sans but lucratif qui publie des chiffres peut s'en inspirer.
+Nul besoin d'être un institut de statistique : tout programme, unité ministérielle ou organisme sans but lucratif qui publie des chiffres peut s'en inspirer.
 
-1. **Publier les chiffres à partir d'une source stable.** Un fichier Excel qui circule par courriel ne peut être interrogé de façon fiable par personne, humain ou IA. Un tableau doté de codes d'indicateurs stables, derrière une API ou au moins à une adresse fixe, le peut.
+1. **Publier les chiffres à partir d'une source stable.** Un fichier Excel qui circule par courriel ne peut être interrogé de façon fiable, ni par un humain ni par une IA. Un tableau doté de codes d'indicateurs stables, derrière une API ou au moins à une adresse fixe, le peut.
 2. **Traiter les métadonnées comme une partie du produit.** Définitions, unités, couverture et dernière année disponible permettent au lecteur — ou au modèle — de distinguer deux indicateurs semblables.
 3. **Laisser l'IA orienter, pas se souvenir.** Si vous bâtissez un assistant, faites-lui chercher les chiffres dans vos propres données et montrer d'où vient chacun. L'assistant de ce site suit le même principe à petite échelle : il répond aux questions sur mon travail à partir du contenu du site et renvoie aux pages utilisées.
 4. **Garder une personne pour la vérification finale.** Servez-vous de l'IA pour rédiger, classer et chercher, puis faites relire par quelqu'un qui connaît les données tout ce qui sera publié ou servira à une décision.
@@ -52,6 +52,6 @@ Pas besoin d'être un institut de statistique pour appliquer ces idées. Tout pr
 
 ## Pourquoi c'est important maintenant
 
-Pour les équipes du développement et du secteur public, la tendance est encourageante. Les grands diffuseurs de données mondiaux rendent leurs chiffres plus faciles à récupérer correctement par les outils d'IA, ce qui veut dire des réponses plus rapides pour le personnel qui n'est pas analyste, sans sacrifier l'exactitude. Les organisations qui en profiteront le plus seront celles dont les données sont déjà propres, documentées et publiées à un endroit prévisible.
+Pour les équipes du développement et du secteur public, la tendance est encourageante. Les grands diffuseurs de données mondiaux rendent leurs chiffres plus faciles à récupérer correctement par les outils d'IA, d'où des réponses plus rapides pour le personnel non analyste, sans sacrifier l'exactitude. Les organisations qui en profiteront le plus seront celles dont les données sont déjà propres, documentées et publiées à un endroit prévisible.
 
 C'est d'ailleurs ainsi qu'est conçu le [tableau de bord des indicateurs de développement](/data-analytics.html) de ce site : chaque graphique puise directement dans l'API des indicateurs de la Banque mondiale et affiche sa source et le code de l'indicateur, plutôt que de reposer sur des chiffres recopiés. Si votre équipe veut que ses rapports, ses tableaux de bord ou ses assistants internes citent la source au lieu de deviner, je serai heureux de vous aider à mettre en place les données et les vérifications nécessaires. [Parlons-en](/contact.html).
