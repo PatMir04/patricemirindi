@@ -1,5 +1,41 @@
 [
  {
+  "slug": "ai-official-statistics",
+  "lang": "en",
+  "title": "Ask the source, not the model: how AI is learning to quote official statistics",
+  "summary": "Chatbots are good with words and unreliable with numbers. In 2026, statistical agencies and the World Bank moved to fix that by letting AI fetch figures from official APIs instead of recalling them. Here is what changed, and five habits any team can copy.",
+  "date": "2027-01-01",
+  "series": "trends",
+  "seriesLabel": "Trends in data & development",
+  "tags": [
+   "AI",
+   "Official statistics",
+   "Data",
+   "World Bank"
+  ],
+  "url": "/blog/ai-official-statistics.html",
+  "readMinutes": 5,
+  "published": true
+ },
+ {
+  "slug": "ai-official-statistics",
+  "lang": "fr",
+  "title": "Interroger la source, pas le modèle : comment l'IA apprend à citer la statistique officielle",
+  "summary": "Les robots conversationnels manient bien les mots, beaucoup moins les chiffres. En 2026, les organismes statistiques et la Banque mondiale ont commencé à corriger le tir en faisant chercher les chiffres par l'IA dans des API officielles plutôt que de les lui faire deviner. Voici ce qui a changé, et cinq habitudes que toute équipe peut adopter.",
+  "date": "2027-01-01",
+  "series": "trends",
+  "seriesLabel": "Tendances données et développement",
+  "tags": [
+   "AI",
+   "Official statistics",
+   "Data",
+   "World Bank"
+  ],
+  "url": "/blog/ai-official-statistics.fr.html",
+  "readMinutes": 6,
+  "published": true
+ },
+ {
   "slug": "fabric-lakehouse-or-warehouse",
   "lang": "en",
   "title": "Lakehouse or Warehouse in Microsoft Fabric: how to choose, and when to use both",

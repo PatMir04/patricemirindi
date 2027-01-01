@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ask the source, not the model: how AI is learning to quote official statistics | Patrice Mirindi</title>
+    <meta name="description" content="Chatbots are good with words and unreliable with numbers. In 2026, statistical agencies and the World Bank moved to fix that by letting AI fetch figures from official APIs instead of recalling them. Here is what changed, and five habits any team can copy.">
+    <link rel="canonical" href="https://patricemirindi.com/blog/ai-official-statistics.html">
+    <link rel="alternate" hreflang="en" href="https://patricemirindi.com/blog/ai-official-statistics.html">
+    <link rel="alternate" hreflang="fr" href="https://patricemirindi.com/blog/ai-official-statistics.fr.html">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://patricemirindi.com/blog/ai-official-statistics.html">
+    <meta property="og:title" content="Ask the source, not the model: how AI is learning to quote official statistics">
+    <meta property="og:description" content="Chatbots are good with words and unreliable with numbers. In 2026, statistical agencies and the World Bank moved to fix that by letting AI fetch figures from official APIs instead of recalling them. Here is what changed, and five habits any team can copy.">
+    <meta property="og:image" content="https://patricemirindi.com/assets/img/og-card.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="/assets/css/theme.css">
+    <link rel="stylesheet" href="/assets/css/article.css">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Ask the source, not the model: how AI is learning to quote official statistics", "datePublished": "2027-01-01", "inLanguage": "en", "url": "https://patricemirindi.com/blog/ai-official-statistics.html", "description": "Chatbots are good with words and unreliable with numbers. In 2026, statistical agencies and the World Bank moved to fix that by letting AI fetch figures from official APIs instead of recalling them. Here is what changed, and five habits any team can copy.", "author": {"@type": "Person", "name": "Patrice Mirindi", "url": "https://patricemirindi.com/"}}</script>
+    <script>try{var t=localStorage.getItem('pm-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+</head>
+<body class="article-page">
+    <nav class="navbar" aria-label="Main">
+        <div class="nav-container">
+            <div class="nav-logo"><a href="/">Patrice Mirindi</a></div>
+            <ul class="nav-menu">
+                <li class="nav-item"><a href="/about.html" class="nav-link">About</a></li>
+                <li class="nav-item"><a href="/work-experience.html" class="nav-link">Experience</a></li>
+                <li class="nav-item"><a href="/skills-expertise.html" class="nav-link">Skills</a></li>
+                <li class="nav-item"><a href="/key-projects.html" class="nav-link">Projects</a></li>
+                <li class="nav-item"><a href="/data-analytics.html" class="nav-link">Dashboard</a></li>
+                <li class="nav-item"><a href="/blog.html" class="nav-link active">Insights</a></li>
+                <li class="nav-item"><a href="/contact.html" class="nav-link nav-cta">Contact</a></li>
+                <li class="nav-item nav-theme-item"><button class="theme-toggle" type="button" aria-label="Switch to light theme"><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg></button></li>
+            </ul>
+            <button class="hamburger" type="button" aria-label="Open menu"><span class="bar"></span><span class="bar"></span><span class="bar"></span></button>
+        </div>
+    </nav>
+    <main class="article-wrap">
+        <article>
+            <p class="eyebrow"><a href="/blog.html?series=trends">Trends in data &amp; development</a> · AI · Official statistics</p>
+            <h1>Ask the source, not the model: how AI is learning to quote official statistics</h1>
+            <p class="meta"><time datetime="2027-01-01">January 1, 2027</time> · 5 min read <a class="lang-switch" href="/blog/ai-official-statistics.fr.html" hreflang="fr">Lire en français</a></p>
+            <p class="standfirst">Chatbots are good with words and unreliable with numbers. In 2026, statistical agencies and the World Bank moved to fix that by letting AI fetch figures from official APIs instead of recalling them. Here is what changed, and five habits any team can copy.</p>
+            <div class="prose">
+<p>Ask a general chatbot for a country's inflation rate or electricity access and you will usually get a confident, well-written answer. Whether the number is right is another matter. In 2026 the people who produce official statistics stopped treating this as a curiosity and started fixing it. The fix is simple to describe: let the AI understand the question, but make it fetch the number from the official source instead of recalling it.</p>
+<p>This article looks at what changed this year, why it matters for any organisation that publishes or relies on numbers, and five habits you can adopt without waiting for anyone else.</p>
+<h2 id="the-problem-reasonable-numbers-that-are-wrong">The problem: "reasonable" numbers that are wrong</h2>
+<p>In March 2026 the IMF's Statistics Department published <em>StatGPT: AI for Official Statistics</em>. Its diagnosis is blunt: off-the-shelf generative AI tools are strong at summarising text but poor at delivering official statistics, and they "frequently provide dangerously 'reasonable' but incorrect figures." A wrong number that looks plausible is worse than an obvious error, because nobody stops to check it.</p>
+<p>The paper's answer is to separate two jobs. The language model interprets the question in plain language and turns it into a structured query against an official statistics API. The figure itself comes back from the agency's published data, exactly as published. The model never invents the number; it only finds the right door to knock on.</p>
+<p>The UN Statistics Division reached the same conclusion through a different route. Its Global Network of Data Officers and Statisticians ran five webinars on AI in June 2026, and the key messages are clear: "trust and metadata are the foundations of AI-ready dissemination," generic models can hallucinate and lack provenance, and trustworthy AI answers need structured metadata, live data access and provenance tracking.</p>
+<h2 id="the-plumbing-apis-and-mcp-servers">The plumbing: APIs and "MCP servers"</h2>
+<p>The practical tool behind this shift has an awkward name: the Model Context Protocol, or MCP. It is an open standard that lets an AI assistant call outside tools and data sources in a predictable way. For statistics, an MCP server acts like a reference librarian that only answers from the official catalogue.</p>
+<p>The World Bank published one for its Data360 platform. Its open-source <a href="https://github.com/worldbank/data360-mcp">Data360 MCP server</a> lets AI agents search indicators, read their metadata and retrieve time series, with the stated aim of doing so "without hallucinating data values." The first versions appeared on the Python Package Index in December 2025 and February 2026. It grew out of the World Bank's 2025 work on "AI-ready data," which it defines as data that is "systematically organized and thoroughly documented" so that both people and machines understand what it means.</p>
+<p>The idea is spreading. At the Measuring Development conference reported by Open Data Watch in May 2026, UNICEF's Chief Statistician noted that more than 30 MCP servers for official statistics had launched in the previous 18 months, about 30% of them from governments or agencies. Open Data Watch also sounded a useful warning: without coordination, AI tools risk repeating the fragmentation that open data spent a decade trying to undo.</p>
+<h2 id="what-careful-adopters-are-learning">What careful adopters are learning</h2>
+<p>Enthusiasm is being matched by caution, and that is good news. The UK's Office for Statistics Regulation found in its <em>State of the Statistical System 2026</em> report (June 2026) that AI activity is increasing but that "AI use in official statistics remains limited," with capacity and priorities shaping how much innovation happens. Its recommendation is practical: explain how existing quality standards apply when AI is used, so producers apply them consistently and say openly how AI tools are used.</p>
+<p>In the United States, the National Academies' July 2026 summary of an AI day for federal statistics made a similar point. Large language models have reduced manual coding of survey answers, but validation is still needed to see where errors concentrate and when a human must review. One speaker put it well: "Without statistical framing, we risk optimizing the wrong thing extremely well."</p>
+<p>The common thread: AI earns trust in statistics when it is boring in the right places — traceable, tested and documented.</p>
+<h2 id="five-habits-any-team-can-copy">Five habits any team can copy</h2>
+<p>You do not need to be a statistics office to use these ideas. Any programme, ministry unit or non-profit that reports numbers can apply them.</p>
+<ol>
+<li><strong>Publish numbers through a stable source.</strong> A spreadsheet emailed around cannot be queried reliably by anyone, human or AI. A table with stable indicator codes, behind an API or at least a fixed URL, can.</li>
+<li><strong>Treat metadata as part of the product.</strong> Definitions, units, coverage and the latest year are what let a reader — or a model — tell two similar indicators apart. The UN key messages put metadata at the foundation for a reason.</li>
+<li><strong>Let AI route, not recall.</strong> If you build an assistant, have it look up figures from your own data and show where each came from. The chatbot on this site works on the same principle in a small way: it answers questions about my work from the site's own content and links back to the pages it used.</li>
+<li><strong>Keep a person on the final check.</strong> Use AI to draft, classify and search, then have someone who knows the data review anything that will be published or used for a decision.</li>
+<li><strong>Test with questions you already know the answer to.</strong> Keep a short list of known figures and ask your tool for them every time you change it. If it gets one wrong, you have found a problem before your readers do.</li>
+</ol>
+<h2 id="why-this-matters-now">Why this matters now</h2>
+<p>For development and public-sector teams, the direction of travel is encouraging. The world's main data publishers are making their figures easier for AI tools to retrieve correctly, which means faster answers for staff who are not analysts, without giving up accuracy. The organisations that benefit most will be the ones whose own data is already clean, documented and published in a predictable place.</p>
+<p>That is also how this site's <a href="/data-analytics.html">development indicators dashboard</a> is built: every chart pulls directly from the World Bank Indicators API and shows its source and indicator code, rather than relying on copied numbers. If your team wants its reports, dashboards or internal assistants to quote the source rather than guess, I am glad to help you set up the data and the checks behind them. <a href="/contact.html">Start a conversation</a>.</p>
+            </div>
+            
+            <section class="sources"><h2>Sources</h2><ol><li><a href="https://www.imf.org/en/publications/departmental-papers-policy-papers/issues/2026/03/10/statgpt-ai-for-official-statistics-573514" rel="noopener" target="_blank">StatGPT: AI for Official Statistics (Departmental Paper No. 26/04, March 2026)</a> — International Monetary Fund</li><li><a href="https://github.com/worldbank/data360-mcp" rel="noopener" target="_blank">Data360 MCP Server</a> — World Bank</li><li><a href="https://blogs.worldbank.org/en/opendata/from-open-data-to-ai-ready-data--building-the-foundations-for-re" rel="noopener" target="_blank">From Open Data to AI-Ready Data: Building the Foundations for Responsible AI in Development (July 2025)</a> — World Bank Data Blog</li><li><a href="https://opendatawatch.com/blog/what-measuring-development-2026-means-for-official-statistics/" rel="noopener" target="_blank">What MeasureDev 2026 Means for Official Statistics (May 2026)</a> — Open Data Watch</li><li><a href="https://unstats.un.org/capacity-development/global-network-of-data-officers-and-statisticians/ai-webinars/Global%20Network%20AI%20Webinar%20Series%20Key%20Messages.pdf" rel="noopener" target="_blank">Global Network AI Webinar Series: Key Messages (June 2026)</a> — UN Statistics Division</li><li><a href="https://osr.statisticsauthority.gov.uk/publication/state-of-the-statistical-system-2026/pages/6/" rel="noopener" target="_blank">State of the Statistical System 2026 (June 2026)</a> — Office for Statistics Regulation (UK)</li><li><a href="https://www.nationalacademies.org/news/federal-statistics-enters-the-age-of-ai-carefully" rel="noopener" target="_blank">Federal Statistics Enters the Age of AI — Carefully (July 2026)</a> — National Academies of Sciences, Engineering, and Medicine</li></ol></section>
+            <section class="author">
+                <img src="/assets/img/patricemirindi-640.jpg" width="72" height="72" alt="">
+                <div><h2>About the author</h2><p>Patrice Mirindi is a bilingual data analyst and development economist in Ottawa. He builds dashboards, data pipelines and impact analyses for public-sector, non-profit and development teams.</p>
+                <a class="pill pill-accent" href="/contact.html">Start a conversation</a></div>
+            </section>
+            <p><a class="back" href="/blog.html">← All articles</a></p>
+        </article>
+    </main>
+    <footer class="footer"><div class="container"><div class="footer-bottom"><p>&copy; Patrice Mirindi · Ottawa, ON · <a href="/blog/feed.xml">RSS</a></p></div></div></footer>
+    <script src="/assets/js/main.js"></script>
+    <script src="/assets/js/knowledge-chat.js" defer></script>
+</body>
+</html>
